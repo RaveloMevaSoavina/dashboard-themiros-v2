@@ -1,9 +1,4 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  FileWarning,
-} from "lucide-react"
+import { ChevronLeft, ChevronRight, FileWarning } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
@@ -123,8 +118,8 @@ export function EvidenceDrawer({
               </div>
             </div>
           )}
-          <SheetFooter className="border-t border-border">
-            {evidences.length > 1 ? (
+          {evidences.length > 1 ? (
+            <SheetFooter className="border-t border-border">
               <div className="grid grid-cols-2 gap-2">
                 <Button onClick={() => go(-1)} variant="outline">
                   <ChevronLeft /> {t("evaluation.evidence.previous")}
@@ -133,14 +128,8 @@ export function EvidenceDrawer({
                   {t("evaluation.evidence.next")} <ChevronRight />
                 </Button>
               </div>
-            ) : null}
-            <Button
-              disabled={!evidence?.storagePath}
-              onClick={() => evidence && viewer.show(evidence)}
-            >
-              <ExternalLink /> {t("evaluation.evidence.openDocument")}
-            </Button>
-          </SheetFooter>
+            </SheetFooter>
+          ) : null}
         </div>
         {viewer.dialog}
       </SheetContent>

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { AlertTriangle, X } from "lucide-react"
+import { AlertTriangle, Eye, X } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
@@ -21,10 +21,11 @@ import { LayerBanner } from "@/features/evaluations/components/layer-banner"
 import { ProgressMeter } from "@/features/evaluations/components/progress-meter"
 import { RunNotices } from "@/features/evaluations/components/run-notices"
 import { StaleResult } from "@/features/evaluations/components/stale-result"
-import type { LayerBNote } from "@/features/evaluations/model/types"
+import type { LayerBNote, SubAnswer } from "@/features/evaluations/model/types"
 import {
   getEvaluationResults,
   listEvidences,
+  listSubAnswerEvidences,
   listSubAnswers,
 } from "@/features/evaluations/services/evaluation-service"
 import { Badge } from "@/shared/ui/base/badge"
@@ -48,7 +49,8 @@ function CriterionResultCard({
   everyAnswer: boolean
   /** Piliers du cadre auxquels le critere est rattache. */
   pillars: { id: string; name: string }[]
-  onEvidence: (note: LayerBNote) => void
+  /** Sans reponse : preuves du critere entier. */
+  onEvidence: (note: LayerBNote, answer?: SubAnswer) => void
   onPillar: (pillarId: string) => void
 }) {
   const { i18n, t } = useTranslation()
@@ -156,6 +158,18 @@ function CriterionResultCard({
                   text={answer.interpretation}
                 />
               </div>
+              <Button
+                className="shrink-0"
+                disabled={
+                  answer.status === "non_documentee" &&
+                  (answer.interpretationCitations?.length ?? 0) === 0
+                }
+                onClick={() => onEvidence(note, answer)}
+                size="sm"
+                variant="ghost"
+              >
+                <Eye /> {t("evaluation.viewEvidence")}
+              </Button>
             </div>
           ))}
         </div>
@@ -188,7 +202,10 @@ export function LayerBScreen() {
   const { workspaceId = "" } = useParams<{ workspaceId: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
   const filterId = searchParams.get("criterion")
-  const [selected, setSelected] = useState<LayerBNote | null>(null)
+  const [selected, setSelected] = useState<{
+    note: LayerBNote
+    answer?: SubAnswer
+  } | null>(null)
   const results = useQuery({
     queryKey: ["evaluation", workspaceId, "results", i18n.resolvedLanguage],
     queryFn: () =>
@@ -198,15 +215,27 @@ export function LayerBScreen() {
   const runId = results.data?.run?.id ?? ""
   const locale = i18n.resolvedLanguage ?? "fr"
   const evidences = useQuery({
-    queryKey: [
-      "evaluation",
-      runId,
-      "criterion-evidences",
-      selected?.criterionId,
-      locale,
-    ],
+    queryKey: selected?.answer
+      ? ["evaluation", runId, "answer-evidences", selected.answer.id, locale]
+      : [
+          "evaluation",
+          runId,
+          "criterion-evidences",
+          selected?.note.criterionId,
+          locale,
+        ],
     queryFn: () =>
-      listEvidences({ runId, criterionId: selected?.criterionId }, locale),
+      selected?.answer
+        ? listSubAnswerEvidences(
+            runId,
+            selected.note.criterionId,
+            selected.answer.id,
+            locale
+          )
+        : listEvidences(
+            { runId, criterionId: selected?.note.criterionId },
+            locale
+          ),
     enabled: Boolean(selected && runId),
   })
   const notes = filterId
@@ -275,7 +304,7 @@ export function LayerBScreen() {
                     results.data?.run?.ai?.layerB ?? false
                   }
                   note={note}
-                  onEvidence={setSelected}
+                  onEvidence={(note, answer) => setSelected({ note, answer })}
                   onPillar={(pillarId) =>
                     void navigate(
                       `/workspaces/${workspaceId}/analysis/pillars/${pillarId}?criterion=${note.criterionId}`
