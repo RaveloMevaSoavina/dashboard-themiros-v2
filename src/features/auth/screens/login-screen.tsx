@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import { Eye, EyeOff, LoaderCircle } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useLocation, useNavigate } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { signInWithPassword } from "@/features/auth/services/auth-service"
@@ -153,11 +153,21 @@ export function LoginScreen() {
               {t("auth.login.forgotPassword")}
             </button>
           </div>
+          <p className="text-center text-[13px] text-muted-foreground">
+            {t("auth.login.noAccount")}{" "}
+            <Link
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+              to="/signup"
+            >
+              {t("auth.login.createAccount")}
+            </Link>
+          </p>
         </form>
       </div>
 
       <p className="absolute bottom-6 text-[12px] text-muted-foreground">
-        Copyright &copy; {new Date().getFullYear()} {t("company.name")}. {t("footer.copyright")}
+        Copyright &copy; {new Date().getFullYear()} {t("company.name")}.{" "}
+        {t("footer.copyright")}
       </p>
     </main>
   )

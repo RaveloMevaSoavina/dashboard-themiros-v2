@@ -25,6 +25,54 @@ export const resources = {
           forgotPassword: "Mot de passe oublié ?",
           success: "Connexion réussie.",
           failure: "Impossible de se connecter. Vérifiez vos identifiants.",
+          noAccount: "Pas encore de compte ?",
+          createAccount: "Créer une organisation",
+        },
+        signup: {
+          title: "Créer votre organisation",
+          description:
+            "Ouvrez l'espace de votre organisation et son compte administrateur.",
+          organizationSection: "Organisation",
+          organizationNameLabel: "Nom de l'organisation",
+          organizationTypeLabel: "Type",
+          countryLabel: "Pays",
+          optional: "facultatif",
+          selectPlaceholder: "Sélectionner",
+          organizationTypes: {
+            government: "Gouvernement",
+            donor: "Bailleur",
+            ngo: "ONG",
+            agency: "Agence",
+            regional: "Organisation régionale",
+          },
+          adminSection: "Administrateur",
+          adminHint:
+            "Ce compte administre l'organisation : il crée les espaces et invite les membres.",
+          fullNameLabel: "Nom complet",
+          passwordConfirmationLabel: "Confirmer le mot de passe",
+          passwordHint: "Au moins {{count}} caractères.",
+          terms:
+            "J'accepte les conditions d'utilisation et la politique de confidentialité.",
+          submit: "Créer l'organisation",
+          hasAccount: "Déjà un compte ?",
+          success: "Organisation créée.",
+          failure: "Impossible de créer l'organisation. Réessayez.",
+          errors: {
+            organizationName: "Indiquez le nom de l'organisation.",
+            fullName: "Indiquez votre nom complet.",
+            passwordLength:
+              "Le mot de passe doit contenir au moins {{count}} caractères.",
+            passwordMismatch: "Les mots de passe ne correspondent pas.",
+            terms: "Acceptez les conditions d'utilisation pour continuer.",
+            alreadyRegistered:
+              "Un compte existe déjà avec cette adresse. Connectez-vous.",
+          },
+          confirmation: {
+            title: "Vérifiez votre boîte mail",
+            description:
+              "Un lien de confirmation a été envoyé à {{email}}. Ouvrez-le pour activer votre compte administrateur.",
+            backToLogin: "Retour à la connexion",
+          },
         },
         logout: "Se déconnecter",
       },
@@ -1881,6 +1929,53 @@ export const resources = {
           forgotPassword: "Forgot password?",
           success: "Signed in successfully.",
           failure: "Unable to sign in. Please check your credentials.",
+          noAccount: "No account yet?",
+          createAccount: "Create an organization",
+        },
+        signup: {
+          title: "Create your organization",
+          description:
+            "Set up your organization's space and its administrator account.",
+          organizationSection: "Organization",
+          organizationNameLabel: "Organization name",
+          organizationTypeLabel: "Type",
+          countryLabel: "Country",
+          optional: "optional",
+          selectPlaceholder: "Select",
+          organizationTypes: {
+            government: "Government",
+            donor: "Donor",
+            ngo: "NGO",
+            agency: "Agency",
+            regional: "Regional organization",
+          },
+          adminSection: "Administrator",
+          adminHint:
+            "This account manages the organization: it creates workspaces and invites members.",
+          fullNameLabel: "Full name",
+          passwordConfirmationLabel: "Confirm password",
+          passwordHint: "At least {{count}} characters.",
+          terms: "I accept the terms of use and the privacy policy.",
+          submit: "Create organization",
+          hasAccount: "Already have an account?",
+          success: "Organization created.",
+          failure: "Unable to create the organization. Please try again.",
+          errors: {
+            organizationName: "Enter the organization name.",
+            fullName: "Enter your full name.",
+            passwordLength:
+              "The password must be at least {{count}} characters.",
+            passwordMismatch: "Passwords do not match.",
+            terms: "Accept the terms of use to continue.",
+            alreadyRegistered:
+              "An account already exists with this address. Please sign in.",
+          },
+          confirmation: {
+            title: "Check your inbox",
+            description:
+              "A confirmation link was sent to {{email}}. Open it to activate your administrator account.",
+            backToLogin: "Back to sign in",
+          },
         },
         logout: "Sign out",
       },

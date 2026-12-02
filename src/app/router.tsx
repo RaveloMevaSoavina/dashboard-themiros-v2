@@ -6,6 +6,7 @@ import { AuthGuard } from "@/features/auth/screens/auth-guard"
 import { LoginScreen } from "@/features/auth/screens/login-screen"
 import { ProfileScreen } from "@/features/auth/screens/profile-screen"
 import { PublicOnlyRoute } from "@/features/auth/screens/public-only-route"
+import { SignupScreen } from "@/features/auth/screens/signup-screen"
 import { BILLING_PAGE_ENABLED } from "@/features/billing/model/visibility"
 import { BillingScreen } from "@/features/billing/screens/billing-screen"
 import { DocumentDetailScreen } from "@/features/corpus/screens/document-detail-screen"
@@ -137,6 +138,10 @@ export const appRouter = createBrowserRouter([
           {
             path: "/login",
             element: <LoginScreen />,
+          },
+          {
+            path: "/signup",
+            element: <SignupScreen />,
           },
         ],
       },
