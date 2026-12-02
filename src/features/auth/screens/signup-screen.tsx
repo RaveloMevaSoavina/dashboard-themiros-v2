@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import { ChevronDown, Eye, EyeOff, LoaderCircle, MailCheck } from "lucide-react"
 import { type ComponentProps, type ReactNode, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { toast } from "sonner"
 
 import {
@@ -11,6 +11,7 @@ import {
   signUpOrganization,
 } from "@/features/auth/services/auth-service"
 import { countryCodes } from "@/shared/data/country-codes"
+import { ApiError } from "@/shared/lib/api"
 import { Button } from "@/shared/ui/base/button"
 import { Input } from "@/shared/ui/base/input"
 import { Label } from "@/shared/ui/base/label"
@@ -64,7 +65,6 @@ function Field({
 
 export function SignupScreen() {
   const { i18n, t } = useTranslation()
-  const navigate = useNavigate()
   const [organizationName, setOrganizationName] = useState("")
   const [organizationType, setOrganizationType] = useState<
     OrganizationType | ""
@@ -75,6 +75,8 @@ export function SignupScreen() {
   const [password, setPassword] = useState("")
   const [passwordConfirmation, setPasswordConfirmation] = useState("")
   const [acceptedTerms, setAcceptedTerms] = useState(false)
+  // Honeypot : champ cache, rempli seulement par les robots.
+  const [website, setWebsite] = useState("")
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [confirmationEmail, setConfirmationEmail] = useState<string | null>(
@@ -101,6 +103,8 @@ export function SignupScreen() {
         email,
         password,
         lang,
+        acceptedTerms,
+        website,
         organization: {
           name: organizationName,
           type: organizationType || null,
@@ -141,27 +145,36 @@ export function SignupScreen() {
     }
 
     try {
-      const result = await signUpMutation.mutateAsync()
-
-      if (result.alreadyRegistered) {
-        setErrorMessage(t("auth.signup.errors.alreadyRegistered"))
-        return
-      }
-
-      if (result.needsEmailConfirmation) {
-        setConfirmationEmail(email.trim())
-        return
-      }
-
-      toast.success(t("auth.signup.success"))
-      void navigate("/welcome", { replace: true })
+      await signUpMutation.mutateAsync()
+      // Nouvelle adresse ou deja inscrite : meme reponse de l'API, l'e-mail
+      // recu dit la suite.
+      setConfirmationEmail(email.trim())
     } catch (error) {
-      const message =
-        error instanceof Error && /already registered/i.test(error.message)
-          ? t("auth.signup.errors.alreadyRegistered")
-          : t("auth.signup.failure")
+      const message = signupErrorMessage(error)
       setErrorMessage(message)
       toast.error(message)
+    }
+  }
+
+  function signupErrorMessage(error: unknown) {
+    if (!(error instanceof ApiError)) {
+      return t("auth.signup.failure")
+    }
+    switch (error.code) {
+      case "SIGNUP_EMAIL_DOMAIN_BLOCKED":
+        return t("auth.signup.errors.disposableEmail")
+      case "WEAK_PASSWORD":
+        return t("auth.signup.errors.weakPassword")
+      case "VALIDATION_ERROR":
+        return t("auth.signup.errors.invalid")
+      case "SIGNUP_BLOCKED":
+      case "SIGNUP_GLOBAL_LIMIT":
+        return t("auth.signup.errors.tooManyAttempts")
+      case "SIGNUP_NOT_CONFIGURED":
+      case "SIGNUP_EMAIL_FAILED":
+        return t("auth.signup.errors.unavailable")
+      default:
+        return t("auth.signup.failure")
     }
   }
 
@@ -209,6 +222,22 @@ export function SignupScreen() {
             void handleSubmit(event)
           }}
         >
+          {/* Honeypot : hors ecran, ignore des lecteurs d'ecran et du clavier. */}
+          <div
+            aria-hidden="true"
+            className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+          >
+            <label htmlFor="website">Website</label>
+            <input
+              autoComplete="off"
+              id="website"
+              name="website"
+              onChange={(event) => setWebsite(event.target.value)}
+              tabIndex={-1}
+              type="text"
+              value={website}
+            />
+          </div>
           <fieldset className="space-y-5">
             <legend className="mb-4 text-[13px] font-semibold">
               {t("auth.signup.organizationSection")}

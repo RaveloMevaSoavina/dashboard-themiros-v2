@@ -66,11 +66,28 @@ export const resources = {
             terms: "Acceptez les conditions d'utilisation pour continuer.",
             alreadyRegistered:
               "Un compte existe déjà avec cette adresse. Connectez-vous.",
+            disposableEmail:
+              "Les adresses e-mail jetables ne sont pas acceptées. Utilisez votre adresse professionnelle.",
+            weakPassword:
+              "Ce mot de passe est trop faible. Choisissez-en un plus long ou plus varié.",
+            invalid: "Certains champs sont invalides. Vérifiez le formulaire.",
+            tooManyAttempts:
+              "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
+            unavailable:
+              "L'inscription est momentanément indisponible. Réessayez plus tard.",
+          },
+          confirm: {
+            loading: "Confirmation de votre adresse…",
+            success: "Adresse confirmée. Bienvenue sur Themiros.",
+            invalidTitle: "Lien invalide ou expiré",
+            invalidDescription:
+              "Ce lien de confirmation n'est plus valable. Recommencez l'inscription avec la même adresse pour en recevoir un nouveau.",
+            backToSignup: "Revenir à l'inscription",
           },
           confirmation: {
             title: "Vérifiez votre boîte mail",
             description:
-              "Un lien de confirmation a été envoyé à {{email}}. Ouvrez-le pour activer votre compte administrateur.",
+              "Si cette adresse peut être utilisée, un e-mail vient d'être envoyé à {{email}}. Ouvrez le lien qu'il contient pour activer votre compte administrateur.",
             backToLogin: "Retour à la connexion",
           },
         },
@@ -1993,11 +2010,28 @@ export const resources = {
             terms: "Accept the terms of use to continue.",
             alreadyRegistered:
               "An account already exists with this address. Please sign in.",
+            disposableEmail:
+              "Disposable email addresses are not accepted. Use your work address.",
+            weakPassword:
+              "This password is too weak. Choose a longer or more varied one.",
+            invalid: "Some fields are invalid. Please check the form.",
+            tooManyAttempts:
+              "Too many attempts. Please wait a few minutes before trying again.",
+            unavailable:
+              "Sign-up is temporarily unavailable. Please try again later.",
+          },
+          confirm: {
+            loading: "Confirming your email address…",
+            success: "Email confirmed. Welcome to Themiros.",
+            invalidTitle: "Invalid or expired link",
+            invalidDescription:
+              "This confirmation link is no longer valid. Sign up again with the same address to receive a new one.",
+            backToSignup: "Back to sign-up",
           },
           confirmation: {
             title: "Check your inbox",
             description:
-              "A confirmation link was sent to {{email}}. Open it to activate your administrator account.",
+              "If this address can be used, an email has just been sent to {{email}}. Open the link it contains to activate your administrator account.",
             backToLogin: "Back to sign in",
           },
         },

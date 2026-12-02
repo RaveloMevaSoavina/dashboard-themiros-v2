@@ -24,13 +24,15 @@ export class ApiError extends Error {
 
 async function apiFetch(
   path: string,
-  options: RequestInit & { accessToken: string }
+  // `accessToken: null` : route publique (inscription), sans en-tete
+  // Authorization.
+  options: RequestInit & { accessToken: string | null }
 ) {
   const { accessToken, headers, ...requestOptions } = options
   const response = await fetch(`${apiUrl}${path}`, {
     ...requestOptions,
     headers: {
-      Authorization: `Bearer ${accessToken}`,
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       "Content-Type": "application/json",
       ...headers,
     },
@@ -51,7 +53,7 @@ async function apiFetch(
 
 export async function apiRequest<T>(
   path: string,
-  options: RequestInit & { accessToken: string }
+  options: RequestInit & { accessToken: string | null }
 ): Promise<T> {
   const response = await apiFetch(path, options)
   return (await response.json()) as T

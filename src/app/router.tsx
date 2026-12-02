@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom"
 import { RootLayout } from "@/app/root-layout"
 import { AuditLogScreen } from "@/features/audit/screens/audit-log-screen"
 import { AuthGuard } from "@/features/auth/screens/auth-guard"
+import { ConfirmSignupScreen } from "@/features/auth/screens/confirm-signup-screen"
 import { LoginScreen } from "@/features/auth/screens/login-screen"
 import { ProfileScreen } from "@/features/auth/screens/profile-screen"
 import { PublicOnlyRoute } from "@/features/auth/screens/public-only-route"
@@ -131,6 +132,12 @@ export const appRouter = createBrowserRouter([
       {
         path: "/",
         element: <Navigate replace to="/workspaces" />,
+      },
+      /* Lien de l'e-mail d'inscription : ni garde ni redirection, il doit
+         s'ouvrir avec ou sans session. */
+      {
+        path: "/auth/confirm",
+        element: <ConfirmSignupScreen />,
       },
       {
         element: <PublicOnlyRoute />,

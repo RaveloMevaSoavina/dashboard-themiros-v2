@@ -1,5 +1,6 @@
-import type { Session } from "@supabase/supabase-js"
+import type { EmailOtpType, Session } from "@supabase/supabase-js"
 
+import { apiRequest } from "@/shared/lib/api"
 import { supabase } from "@/shared/lib/supabase"
 
 export async function getSession() {
@@ -57,6 +58,9 @@ export type OrganizationSignup = {
   email: string
   password: string
   lang: "fr" | "en"
+  acceptedTerms: boolean
+  /** Honeypot : vide pour un visiteur. */
+  website: string
   organization: {
     name: string
     type: OrganizationType | null
@@ -65,49 +69,45 @@ export type OrganizationSignup = {
 }
 
 /**
- * Inscription en libre-service : l'organisation voyage dans les metadonnees
- * du compte et handle_new_user la cree, avec son admin, dans la meme
- * transaction que le compte (migration 20261202000001_self_serve_signup).
- *
- * Renvoie `needsEmailConfirmation` quand Supabase n'ouvre pas de session
- * (confirmation par e-mail activee).
+ * Inscription en libre-service par l'API (POST /api/v1/signup) : elle
+ * applique les controles serveur (anti-robots, adresses jetables), cree le
+ * compte, l'organisation et son admin, puis envoie l'e-mail de confirmation.
+ * La reponse est la meme pour une adresse deja inscrite (qui recoit alors un
+ * e-mail « vous avez deja un compte ») : rien a distinguer ici.
  */
 export async function signUpOrganization(input: OrganizationSignup) {
-  const email = input.email.trim()
-  const fullName = input.fullName.trim()
-  const organizationName = input.organization.name.trim()
-
-  if (!email || !fullName || !organizationName || !input.password) {
-    throw new Error("Missing required fields.")
-  }
-
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password: input.password,
-    options: {
-      emailRedirectTo: `${window.location.origin}/welcome`,
-      data: {
-        full_name: fullName,
-        lang: input.lang,
-        organization: {
-          name: organizationName,
-          type: input.organization.type,
-          country: input.organization.country,
-        },
+  await apiRequest<{ status: string }>("/api/v1/signup", {
+    method: "POST",
+    accessToken: null,
+    body: JSON.stringify({
+      full_name: input.fullName.trim(),
+      email: input.email.trim(),
+      password: input.password,
+      lang: input.lang,
+      accepted_terms: input.acceptedTerms,
+      website: input.website,
+      organization: {
+        name: input.organization.name.trim(),
+        type: input.organization.type,
+        country: input.organization.country,
       },
-    },
+    }),
+  })
+}
+
+/**
+ * Lien de l'e-mail de confirmation ({dashboard}/auth/confirm?token_hash=...) :
+ * confirme l'adresse et ouvre la session.
+ */
+export async function confirmSignup(tokenHash: string, type: EmailOtpType) {
+  const { data, error } = await supabase.auth.verifyOtp({
+    token_hash: tokenHash,
+    type,
   })
 
   if (error) {
     throw error
   }
 
-  // Adresse deja enregistree : Supabase renvoie un utilisateur factice sans
-  // identite (protection contre l'enumeration des comptes).
-  const alreadyRegistered = data.user?.identities?.length === 0
-
-  return {
-    alreadyRegistered,
-    needsEmailConfirmation: !data.session,
-  }
+  return data.session
 }
