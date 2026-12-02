@@ -16,9 +16,9 @@ import { cn } from "@/shared/lib/utils"
  * replie derriere « Voir l'extrait source » : passage cite, puis extrait
  * complet. Les marqueurs de l'interpretation (« [Source 1] ») ouvrent le
  * document a la phrase qui la fonde, surlignee (`onOpen`). Sans
- * interpretation (preuve que l'IA n'a pas lue, run anterieur), l'extrait
- * nettoye, replie a quelques lignes ; « Interpretation indisponible » si
- * le run en attendait une (`interpretationExpected`).
+ * interpretation, jamais d'extrait brut a la place : « Interpretation
+ * indisponible » si le run en attendait une (`interpretationExpected`),
+ * sinon rien ; le document reste accessible depuis la carte.
  */
 export function EvidenceReading({
   evidence,
@@ -52,6 +52,15 @@ export function EvidenceReading({
   }
 
   const interpreted = Boolean(evidence.interpretation?.trim())
+  if (!interpreted)
+    return (
+      <Interpretation
+        citations={undefined}
+        expected={interpretationExpected}
+        sources={sources}
+        text={null}
+      />
+    )
   const toggle = (
     <button
       aria-expanded={sourceOpen}
@@ -72,38 +81,29 @@ export function EvidenceReading({
 
   return (
     <div className="flex flex-col gap-3">
-      {interpreted ? (
-        <div>
-          <p className={label}>{t("evaluation.evidence.interpretation")}</p>
-          <Interpretation
-            citations={evidence.interpretationCitations}
-            className={cn("mt-2", text)}
-            sources={sources}
-            text={evidence.interpretation}
-          />
-        </div>
-      ) : (
+      <div>
+        <p className={label}>{t("evaluation.evidence.interpretation")}</p>
         <Interpretation
-          citations={undefined}
-          expected={interpretationExpected}
+          citations={evidence.interpretationCitations}
+          className={cn("mt-2", text)}
           sources={sources}
-          text={null}
+          text={evidence.interpretation}
         />
-      )}
-      {interpreted ? toggle : null}
-      {interpreted && !sourceOpen ? null : (
+      </div>
+      {toggle}
+      {sourceOpen ? (
         <SourceExcerpt
           excerpt={excerpt}
           expanded={expanded}
           foldable={foldable}
           label={label}
-          labelled={Boolean(passage) || interpreted}
+          labelled
           long={long}
           onToggle={() => setExpanded((current) => !current)}
           passage={passage}
           text={text}
         />
-      )}
+      ) : null}
     </div>
   )
 }
