@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next"
 import { getDocumentUrl } from "@/features/corpus/services/corpus-service"
 import type { Evidence, Span } from "@/features/evaluations/model/types"
 import { getHighlightedDocument } from "@/features/evaluations/services/evidence-document-service"
+import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/base/button"
 import {
   Dialog,
@@ -108,6 +109,15 @@ function PdfFrame({
 }) {
   const { t } = useTranslation()
   const { pdf, url, page } = viewer
+  // L'URL du PDF rendu par le cadre : le squelette reste jusque-la.
+  const [loaded, setLoaded] = useState<string | null>(null)
+  // Filet : un navigateur qui ne signale pas le rendu du PDF (`onLoad`) ne
+  // doit pas laisser le squelette masquer le document.
+  useEffect(() => {
+    if (!url) return
+    const timer = window.setTimeout(() => setLoaded(url), 5000)
+    return () => window.clearTimeout(timer)
+  }, [url])
   if (pdf.isError) {
     return (
       <div className="flex h-full flex-col items-center justify-center rounded-xl border border-border bg-popover px-8 text-center">
@@ -131,14 +141,81 @@ function PdfFrame({
       </div>
     )
   }
-  if (!url) return <Skeleton className="size-full rounded-xl" />
   return (
-    <iframe
-      className="size-full rounded-xl border border-border bg-muted"
-      key={url}
-      src={page ? `${url}#page=${page}` : url}
-      title={evidence?.documentName ?? t("evaluation.evidence.title")}
-    />
+    <div className="relative size-full">
+      {url ? (
+        <iframe
+          className="size-full rounded-xl border border-border bg-muted"
+          key={url}
+          onLoad={() => setLoaded(url)}
+          src={page ? `${url}#page=${page}` : url}
+          title={evidence?.documentName ?? t("evaluation.evidence.title")}
+        />
+      ) : null}
+      {url && loaded === url ? null : (
+        <PdfSkeleton className="absolute inset-0" />
+      )}
+    </div>
+  )
+}
+
+/** Largeurs des lignes de texte d'une page factice, en pourcentage. */
+const SKELETON_PARAGRAPHS = [
+  [100, 96, 98, 72],
+  [100, 94, 97, 99, 58],
+  [98, 100, 91, 44],
+]
+
+/**
+ * Lecteur PDF en chargement, a la forme de celui du navigateur : barre
+ * d'outils (pages, zoom), puis une page A4 sur fond gris, titre et
+ * paragraphes en lignes pulsees.
+ */
+function PdfSkeleton({ className }: { className?: string }) {
+  const { t } = useTranslation()
+  return (
+    <div
+      aria-busy="true"
+      aria-label={t("evaluation.evidence.viewer.loading")}
+      className={cn(
+        "flex flex-col overflow-hidden rounded-xl border border-border bg-muted",
+        className
+      )}
+      role="status"
+    >
+      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border bg-popover px-3">
+        <Skeleton className="h-3 w-28" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="size-5 rounded" />
+          <Skeleton className="h-3 w-12" />
+          <Skeleton className="size-5 rounded" />
+        </div>
+        <div className="flex items-center gap-2">
+          <Skeleton className="size-5 rounded" />
+          <Skeleton className="size-5 rounded" />
+        </div>
+      </div>
+      <div className="flex min-h-0 flex-1 justify-center overflow-hidden px-6 pt-6">
+        <div className="flex aspect-[1/1.414] w-full max-w-2xl flex-col gap-6 self-start rounded-sm bg-popover p-[8%] shadow-sm">
+          <div className="flex flex-col gap-2.5">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+          {SKELETON_PARAGRAPHS.map((lines) => (
+            <div className="flex flex-col gap-2" key={lines.join("-")}>
+              {lines.map((width, index) => (
+                <Skeleton
+                  className="h-2.5"
+                  // biome-ignore lint/suspicious/noArrayIndexKey: lignes factices, ordre fixe
+                  key={index}
+                  style={{ width: `${width}%` }}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   )
 }
 

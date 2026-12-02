@@ -1503,6 +1503,7 @@ export const resources = {
             notHighlighted:
               "Passage non retrouvé dans la page (scan ou tableau) : document ouvert à la page citée",
             error: "Impossible d'afficher le document.",
+            loading: "Chargement du document…",
             original: "Ouvrir le fichier d'origine",
             notPdf: "Aperçu intégré disponible pour les PDF uniquement.",
           },
@@ -3325,6 +3326,7 @@ export const resources = {
             notHighlighted:
               "Passage not found on the page (scan or table): document opened at the cited page",
             error: "Unable to display the document.",
+            loading: "Loading the document…",
             original: "Open the original file",
             notPdf: "Inline preview is available for PDFs only.",
           },
