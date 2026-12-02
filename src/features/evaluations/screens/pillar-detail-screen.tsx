@@ -842,7 +842,6 @@ export function PillarDetailScreen() {
       </PageSection>
 
       <EvidenceDrawer
-        confidence={selectedVariable?.confidence ?? null}
         evidences={variableEvidences.data ?? []}
         interpretationExpected={ai?.reading ?? false}
         onOpenChange={(open) => !open && setSelectedVariable(null)}

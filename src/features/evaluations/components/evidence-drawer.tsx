@@ -2,11 +2,17 @@ import { ChevronLeft, ChevronRight, FileWarning } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
+  type CitationSources,
+  Interpretation,
+  useCitationSources,
+} from "@/features/evaluations/components/cited-text"
+import {
   EvidenceDocumentPanel,
   useDrawerDocument,
 } from "@/features/evaluations/components/evidence-document-dialog"
 import { EvidenceReading } from "@/features/evaluations/components/evidence-reading"
-import type { Evidence } from "@/features/evaluations/model/types"
+import type { Evidence, Span } from "@/features/evaluations/model/types"
+import { Badge } from "@/shared/ui/base/badge"
 import { Button } from "@/shared/ui/base/button"
 import {
   Sheet,
@@ -20,13 +26,11 @@ import {
 export function EvidenceDrawer({
   open,
   evidences,
-  confidence,
   interpretationExpected = false,
   onOpenChange,
 }: {
   open: boolean
   evidences: Evidence[]
-  confidence: number | null
   /** L'IA a lu les segments du run : une interpretation est attendue. */
   interpretationExpected?: boolean
   onOpenChange: (open: boolean) => void
@@ -57,11 +61,21 @@ export function EvidenceDrawer({
           <SheetHeader className="border-b border-border pr-12">
             <SheetTitle>{t("evaluation.evidence.title")}</SheetTitle>
             <SheetDescription>
-              {evidences.length > 0
-                ? t("evaluation.evidence.position", {
-                    current: index + 1,
-                    total: evidences.length,
-                  })
+              {evidence
+                ? [
+                    evidences.length > 1
+                      ? t("evaluation.evidence.position", {
+                          current: index + 1,
+                          total: evidences.length,
+                        })
+                      : null,
+                    evidence.documentName,
+                    evidence.page
+                      ? `${t("evaluation.evidence.page")} ${evidence.page}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
                 : t("evaluation.evidence.unavailable")}
             </SheetDescription>
           </SheetHeader>
@@ -73,42 +87,13 @@ export function EvidenceDrawer({
               </p>
             </div>
           ) : (
-            <div className="flex-1 overflow-y-auto px-5 pb-5">
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-b border-border py-5 text-[13px]">
-                <dt className="text-muted-foreground">
-                  {t("evaluation.evidence.document")}
-                </dt>
-                <dd>
-                  {evidence.documentName ??
-                    t("evaluation.evidence.unavailable")}
-                </dd>
-                <dt className="text-muted-foreground">
-                  {t("evaluation.evidence.page")}
-                </dt>
-                <dd>{evidence.page ?? "—"}</dd>
-                <dt className="text-muted-foreground">
-                  {t("evaluation.evidence.section")}
-                </dt>
-                <dd>{evidence.section ?? "—"}</dd>
-                <dt className="text-muted-foreground">
-                  {t("evaluation.evidence.context")}
-                </dt>
-                <dd>
-                  {evidence.pillarName ??
-                    evidence.criterionName ??
-                    evidence.variableCode ??
-                    "—"}
-                </dd>
-                <dt className="text-muted-foreground">
-                  {t("evaluation.evidence.confidence")}
-                </dt>
-                <dd>
-                  {confidence === null
-                    ? "—"
-                    : `${Math.round(confidence * 100)}%`}
-                </dd>
-              </dl>
-              <div className="py-5">
+            <div className="flex-1 overflow-y-auto px-5 py-5">
+              <EvidenceContext
+                evidence={evidence}
+                interpretationExpected={interpretationExpected}
+                onOpen={(cited, spans) => viewer.show(cited, spans)}
+              />
+              <div className="pt-5">
                 <EvidenceReading
                   evidence={evidence}
                   interpretationExpected={interpretationExpected}
@@ -134,5 +119,88 @@ export function EvidenceDrawer({
         {viewer.dialog}
       </SheetContent>
     </Sheet>
+  )
+}
+
+const LABEL =
+  "text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground"
+
+/**
+ * Ce que la preuve vient etayer : le critere, la sous-question et sa
+ * reponse (couche B), ou le pilier et la variable (couche A). Les sources
+ * de la reponse s'ouvrent dans le document, a cote du drawer.
+ */
+function EvidenceContext({
+  evidence,
+  interpretationExpected,
+  onOpen,
+}: {
+  evidence: Evidence
+  interpretationExpected: boolean
+  onOpen: (evidence: Evidence, spans: Span[]) => void
+}) {
+  const { t, i18n } = useTranslation()
+  const answer = evidence.answer ?? null
+  const cited = useCitationSources(
+    [answer?.interpretationCitations],
+    i18n.resolvedLanguage ?? "fr"
+  )
+  const sources: CitationSources = {
+    evidence: cited.sources.evidence,
+    open: (citation) => {
+      const source = cited.sources.evidence(citation.evidenceId)
+      if (source) onOpen(source, citation.spans)
+    },
+  }
+  const subject = evidence.criterionName
+    ? {
+        label: t("evaluation.evidence.criterion"),
+        name: evidence.criterionName,
+      }
+    : evidence.pillarName
+      ? { label: t("evaluation.evidence.pillar"), name: evidence.pillarName }
+      : null
+  const variable = answer
+    ? null
+    : (evidence.variableLabel ?? evidence.variableCode)
+  if (!subject && !answer && !variable) return null
+
+  return (
+    <div className="flex flex-col gap-4 border-b border-border pb-5">
+      {subject ? (
+        <div>
+          <p className={LABEL}>{subject.label}</p>
+          <p className="mt-1 text-[14px] font-medium">{subject.name}</p>
+        </div>
+      ) : null}
+      {answer ? (
+        <>
+          <div>
+            <p className={LABEL}>{t("evaluation.evidence.question")}</p>
+            <p className="mt-1 text-[14px] leading-6">{answer.question}</p>
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <p className={LABEL}>{t("evaluation.evidence.answer")}</p>
+              <Badge variant="outline">
+                {t(`evaluation.answerStatus.${answer.status}`)}
+              </Badge>
+            </div>
+            <Interpretation
+              citations={answer.interpretationCitations}
+              className="mt-2 text-[14px] leading-7"
+              expected={interpretationExpected}
+              sources={sources}
+              text={answer.interpretation}
+            />
+          </div>
+        </>
+      ) : variable ? (
+        <div>
+          <p className={LABEL}>{t("evaluation.evidence.variable")}</p>
+          <p className="mt-1 text-[14px] leading-6">{variable}</p>
+        </div>
+      ) : null}
+    </div>
   )
 }

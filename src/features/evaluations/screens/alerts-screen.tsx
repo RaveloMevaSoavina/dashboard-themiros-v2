@@ -268,7 +268,6 @@ export function AlertsScreen() {
         </>
       )}
       <EvidenceDrawer
-        confidence={null}
         evidences={evidences.data ?? []}
         interpretationExpected={results.data?.run?.ai?.reading ?? false}
         onOpenChange={(open) => !open && setSelected(null)}

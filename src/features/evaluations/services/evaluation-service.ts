@@ -7,6 +7,7 @@ import {
   type EvaluationPillar,
   type EvaluationResults,
   type Evidence,
+  type EvidenceAnswer,
   type IntermediateVariable,
   type LaunchBlocker,
   type LaunchCheck,
@@ -237,8 +238,20 @@ type EvidenceRow = {
     storage_path: string
     mime_type: string
   } | null
-  pillars: PillarTextRow | null
+  pillars:
+    | (PillarTextRow & { pillar_variables?: VariableTextRow[] | null })
+    | null
   criteria: { name: string } | null
+  sub_answer_evidences?:
+    | {
+        layer_b_sub_answers:
+          | ({
+              status: SubAnswer["status"]
+              sub_questions: AnswerRow["sub_questions"]
+            } & InterpretationRow)
+          | null
+      }[]
+    | null
 }
 
 /** Origine d'une puce ou d'une action : pilier, critere ou alerte. */
@@ -1017,7 +1030,25 @@ export async function listSubAnswers(
   }))
 }
 
-const evidenceSelect = `id, document_id, page_number, section_title, excerpt, interpretation, interpretation_translations, interpretation_citations, spans, variable_code, documents(original_filename, storage_path, mime_type), pillars(${pillarTextSelect}), criteria(name)`
+/* Contexte de la preuve : variable de son pilier (couche A), ou
+ * sous-question et reponse qu'elle etaye (couche B, une reponse par preuve). */
+const evidenceSelect = `id, document_id, page_number, section_title, excerpt, interpretation, interpretation_translations, interpretation_citations, spans, variable_code, documents(original_filename, storage_path, mime_type), pillars(${pillarTextSelect}, pillar_variables(${variableTextSelect})), criteria(name), sub_answer_evidences(layer_b_sub_answers(status, ${interpretationSelect}, sub_questions(text, origin, ${refQuestionSelect})))`
+
+/** Sous-question et reponse que la preuve etaye ; `null` hors couche B. */
+function toEvidenceAnswer(
+  row: EvidenceRow,
+  locale: string
+): EvidenceAnswer | null {
+  const answer = row.sub_answer_evidences?.find(
+    (link) => link.layer_b_sub_answers?.sub_questions
+  )?.layer_b_sub_answers
+  if (!answer?.sub_questions) return null
+  return {
+    question: localizeSubQuestion(answer.sub_questions, locale).text,
+    status: answer.status,
+    ...toInterpretation(answer, locale),
+  }
+}
 
 function toEvidence(row: EvidenceRow, locale: string): Evidence {
   return {
@@ -1034,7 +1065,16 @@ function toEvidence(row: EvidenceRow, locale: string): Evidence {
     pillarName: row.pillars ? localizePillar(row.pillars, locale).name : null,
     criterionName: row.criteria?.name ?? null,
     variableCode: row.variable_code,
+    variableLabel: variableLabel(row, locale),
+    answer: toEvidenceAnswer(row, locale),
   }
+}
+
+function variableLabel(row: EvidenceRow, locale: string): string | null {
+  const variable = row.pillars?.pillar_variables?.find(
+    (item) => item.code === row.variable_code
+  )
+  return variable ? localizeVariable(variable, locale).label : null
 }
 
 export async function listEvidences(

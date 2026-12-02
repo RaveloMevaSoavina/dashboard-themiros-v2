@@ -136,7 +136,9 @@ export function EvidenceListDrawer({
                               ? `${t("evaluation.evidence.page")} ${evidence.page}`
                               : null,
                             evidence.section,
-                            evidence.criterionName ?? evidence.variableCode,
+                            evidence.criterionName ??
+                              evidence.variableLabel ??
+                              evidence.variableCode,
                           ]
                             .filter(Boolean)
                             .join(" · ") || "—"}

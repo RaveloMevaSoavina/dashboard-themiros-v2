@@ -221,6 +221,18 @@ export type Evidence = {
   pillarName: string | null
   criterionName: string | null
   variableCode: string | null
+  /** Intitule de la variable (couche A), dans la langue de l'interface. */
+  variableLabel?: string | null
+  /** Sous-question a laquelle la preuve repond (couche B), et sa reponse. */
+  answer?: EvidenceAnswer | null
+}
+
+/** Question du critere et reponse que la preuve vient etayer. */
+export type EvidenceAnswer = {
+  question: string
+  status: SubAnswer["status"]
+  interpretation?: string | null
+  interpretationCitations?: Citation[]
 }
 
 /** Positions [debut, fin) d'un passage dans l'extrait d'une preuve. */
