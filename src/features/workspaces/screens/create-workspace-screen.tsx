@@ -18,14 +18,15 @@ import { Link, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { useAuth } from "@/features/auth/model/auth-provider"
-import {
-  isPredefinedWorkspaceTheme,
-  WorkspaceThemesField,
-} from "@/features/workspaces/components/workspace-themes-field"
+import { WorkspaceEntitlementGate } from "@/features/workspaces/components/workspace-entitlement-gate"
 import {
   type EditableWorkspaceFinancier,
   WorkspaceFinanciersField,
 } from "@/features/workspaces/components/workspace-financiers-field"
+import {
+  isPredefinedWorkspaceTheme,
+  WorkspaceThemesField,
+} from "@/features/workspaces/components/workspace-themes-field"
 import type {
   ObjectType,
   Workspace,
@@ -39,6 +40,9 @@ import {
 import {
   createWorkspace,
   getWorkspaceAccountContext,
+  getWorkspaceCreationEntitlement,
+  workspaceEntitlementError,
+  workspaceEntitlementQueryKey,
 } from "@/features/workspaces/services/workspace-service"
 import { countryCodes } from "@/shared/data/country-codes"
 import { cn } from "@/shared/lib/utils"
@@ -89,7 +93,7 @@ export function CreateWorkspaceScreen() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { session, signOut } = useAuth()
-  const { workspaces } = useWorkspaces()
+  const { workspaces, isOrganizationAdmin } = useWorkspaces()
   const [step, setStep] = useState(1)
   const [isConfigurationComplete, setIsConfigurationComplete] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
@@ -121,6 +125,14 @@ export function CreateWorkspaceScreen() {
     queryFn: () => getWorkspaceAccountContext(session?.user.id ?? ""),
     enabled: Boolean(session?.user.id),
   })
+
+  const entitlement = useQuery({
+    queryKey: workspaceEntitlementQueryKey,
+    queryFn: getWorkspaceCreationEntitlement,
+    enabled: Boolean(accountContext.data?.organizationId),
+  })
+  const blockedEntitlement =
+    entitlement.data && !entitlement.data.allowed ? entitlement.data : null
 
   const creation = useMutation({
     mutationFn: async () => {
@@ -158,7 +170,21 @@ export function CreateWorkspaceScreen() {
       void queryClient.invalidateQueries({ queryKey: workspacesQueryKey })
       void navigate(`/workspaces/${workspace.id}/approach`)
     },
-    onError: () => {
+    onError: (error) => {
+      const reason = workspaceEntitlementError(error)
+
+      if (reason) {
+        // Droit perdu entre l'ouverture de l'ecran et l'envoi (quota
+        // consomme ailleurs, abonnement expire) : l'ecran bascule sur le
+        // blocage.
+        setIsConfigurationComplete(false)
+        void queryClient.invalidateQueries({
+          queryKey: workspaceEntitlementQueryKey,
+        })
+        toast.error(t(`workspaces.entitlement.${reason}.title`))
+        return
+      }
+
       toast.error(t("workspaces.creation.error"))
     },
   })
@@ -258,7 +284,12 @@ export function CreateWorkspaceScreen() {
       </header>
 
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-5 lg:px-6 lg:py-16">
-        {isConfigurationComplete ? (
+        {blockedEntitlement ? (
+          <WorkspaceEntitlementGate
+            entitlement={blockedEntitlement}
+            isOrganizationAdmin={isOrganizationAdmin}
+          />
+        ) : isConfigurationComplete ? (
           <GenerationReview
             createdWorkspace={null}
             endYear={endYear}

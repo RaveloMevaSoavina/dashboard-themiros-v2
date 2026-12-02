@@ -10,7 +10,18 @@
 --
 -- Une organisation invalide fait échouer l'inscription entière : jamais de
 -- compte « admin » orphelin ni d'organisation sans admin.
+--
+-- organizations.self_serve marque ces organisations : elles seules sont
+-- soumises au contrôle d'abonnement (migration 20261202000002) ; les
+-- organisations créées depuis le backoffice (contrats négociés, pilotes)
+-- restent hors contrôle.
 -- ---------------------------------------------------------------------------
+alter table public.organizations
+  add column if not exists self_serve boolean not null default false;
+
+comment on column public.organizations.self_serve is
+  'Organisation créée par inscription en ligne : création d''espaces soumise à un abonnement en cours.';
+
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -59,8 +70,8 @@ begin
       raise exception 'SIGNUP_ORGANIZATION_COUNTRY_INVALID' using errcode = '22023';
     end if;
 
-    insert into public.organizations (name, type, country, billing_email)
-    values (organization_name, organization_type, organization_country, lower(new.email))
+    insert into public.organizations (name, type, country, billing_email, self_serve)
+    values (organization_name, organization_type, organization_country, lower(new.email), true)
     returning id into new_organization_id;
 
     update public.profiles

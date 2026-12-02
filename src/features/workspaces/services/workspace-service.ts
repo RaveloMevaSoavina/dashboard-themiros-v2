@@ -457,3 +457,71 @@ export async function getLatestPillarGenerationJob(
 
   return data as PillarGenerationJob | null
 }
+
+export type WorkspaceEntitlementReason =
+  | "SUBSCRIPTION_REQUIRED"
+  | "SUBSCRIPTION_PAST_DUE"
+  | "EVALUATION_QUOTA_REACHED"
+
+export const workspaceEntitlementReasons: readonly WorkspaceEntitlementReason[] =
+  ["SUBSCRIPTION_REQUIRED", "SUBSCRIPTION_PAST_DUE", "EVALUATION_QUOTA_REACHED"]
+
+export type WorkspaceEntitlement = {
+  /** false : organisation hors controle (contrat negocie, pilote). */
+  required: boolean
+  allowed: boolean
+  reason: WorkspaceEntitlementReason | null
+  evaluationsUsed: number | null
+  evaluationsIncluded: number | null
+}
+
+type WorkspaceEntitlementRow = {
+  required: boolean
+  allowed: boolean
+  reason: WorkspaceEntitlementReason | null
+  evaluations_used?: number
+  evaluations_included?: number | null
+}
+
+export const workspaceEntitlementQueryKey = [
+  "workspaces",
+  "creation-entitlement",
+] as const
+
+/**
+ * Droit de creer un espace (une evaluation) : abonnement en cours et quota
+ * restant pour une organisation inscrite en ligne. Le trigger
+ * enforce_workspace_entitlement applique la meme regle a l'insertion.
+ */
+export async function getWorkspaceCreationEntitlement(): Promise<WorkspaceEntitlement> {
+  const { data, error } = await supabase.rpc("workspace_creation_entitlement")
+
+  if (error) {
+    throw error
+  }
+
+  const row = data as WorkspaceEntitlementRow
+
+  return {
+    required: row.required,
+    allowed: row.allowed,
+    reason: row.reason,
+    evaluationsUsed: row.evaluations_used ?? null,
+    evaluationsIncluded: row.evaluations_included ?? null,
+  }
+}
+
+/** Code du refus renvoye par le trigger a l'insertion, sinon null. */
+export function workspaceEntitlementError(
+  error: unknown
+): WorkspaceEntitlementReason | null {
+  const message =
+    error && typeof error === "object" && "message" in error
+      ? String((error as { message: unknown }).message)
+      : ""
+
+  return (
+    workspaceEntitlementReasons.find((reason) => message.includes(reason)) ??
+    null
+  )
+}

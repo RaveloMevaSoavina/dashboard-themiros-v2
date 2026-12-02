@@ -187,6 +187,30 @@ export const resources = {
           loadingDescription:
             "Nous préparons l'environnement associé à votre compte.",
         },
+        entitlement: {
+          SUBSCRIPTION_REQUIRED: {
+            title: "Un abonnement est nécessaire",
+            description:
+              "Chaque espace correspond à une évaluation de votre abonnement. Choisissez une offre pour créer votre premier espace.",
+            action: "Choisir une offre",
+          },
+          SUBSCRIPTION_PAST_DUE: {
+            title: "Paiement en attente",
+            description:
+              "Le dernier paiement de votre abonnement n'a pas abouti. Mettez à jour votre moyen de paiement pour créer de nouveaux espaces ; vos espaces existants restent accessibles.",
+            action: "Gérer la facturation",
+          },
+          EVALUATION_QUOTA_REACHED: {
+            title: "Quota d'évaluations atteint",
+            description:
+              "Votre abonnement inclut {{included}} évaluation(s) sur la période, toutes utilisées ({{used}}/{{included}}). Passez à une offre supérieure pour en créer davantage.",
+            action: "Voir les offres",
+          },
+          contactAdmin:
+            "Contactez l'administrateur de votre organisation pour activer ou étendre l'abonnement.",
+          contactSales:
+            "Contactez l'équipe Themiros pour activer ou étendre votre abonnement.",
+        },
         creation: {
           eyebrow: "Nouvel espace",
           onboardingEyebrow: "Bienvenue sur Themiros",
@@ -2089,6 +2113,30 @@ export const resources = {
           loadingTitle: "Checking your workspaces...",
           loadingDescription:
             "We are preparing the environment linked to your account.",
+        },
+        entitlement: {
+          SUBSCRIPTION_REQUIRED: {
+            title: "A subscription is required",
+            description:
+              "Each workspace counts as one evaluation of your subscription. Choose a plan to create your first workspace.",
+            action: "Choose a plan",
+          },
+          SUBSCRIPTION_PAST_DUE: {
+            title: "Payment pending",
+            description:
+              "The last payment for your subscription failed. Update your payment method to create new workspaces; your existing workspaces remain available.",
+            action: "Manage billing",
+          },
+          EVALUATION_QUOTA_REACHED: {
+            title: "Evaluation quota reached",
+            description:
+              "Your subscription includes {{included}} evaluation(s) for the period, all used ({{used}}/{{included}}). Upgrade your plan to create more.",
+            action: "View plans",
+          },
+          contactAdmin:
+            "Contact your organization's administrator to activate or extend the subscription.",
+          contactSales:
+            "Contact the Themiros team to activate or extend your subscription.",
         },
         creation: {
           eyebrow: "New workspace",

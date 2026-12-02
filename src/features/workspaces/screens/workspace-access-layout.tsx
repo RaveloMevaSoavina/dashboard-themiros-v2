@@ -6,8 +6,12 @@ import { useWorkspaces } from "@/features/workspaces/model/workspace-provider"
 import { Button } from "@/shared/ui/base/button"
 import { GlobalLoader } from "@/shared/ui/global-loader"
 
-/** Routes accessibles a un compte qui n'a encore aucun espace. */
-const onboardingPaths = ["/welcome", "/workspaces/new"]
+/**
+ * Routes accessibles a un compte qui n'a encore aucun espace. La
+ * facturation en fait partie : une organisation inscrite en ligne souscrit
+ * avant de creer son premier espace.
+ */
+const onboardingPaths = ["/welcome", "/workspaces/new", "/billing"]
 
 export function WorkspaceAccessLayout() {
   const { t } = useTranslation()
