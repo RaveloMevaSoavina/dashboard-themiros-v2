@@ -1,7 +1,8 @@
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { ArrowRight } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useSearchParams } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 
 import { BillingContactForm } from "@/features/billing/components/billing-contact-form"
@@ -27,6 +28,8 @@ import {
 } from "@/features/billing/services/billing-service"
 import { CorpusPageHeader } from "@/features/corpus/components/corpus-page-header"
 import { useWorkspaces } from "@/features/workspaces/model/workspace-provider"
+import { workspaceEntitlementQueryKey } from "@/features/workspaces/services/workspace-service"
+import { Button } from "@/shared/ui/base/button"
 import { Skeleton } from "@/shared/ui/base/skeleton"
 
 export const billingQueryKey = ["billing", "organization"] as const
@@ -44,7 +47,12 @@ const checkoutPollLimitMs = 30_000
 export function BillingScreen() {
   const { i18n, t } = useTranslation()
   const format = billingFormatters(i18n.resolvedLanguage ?? "fr")
-  const { isOrganizationAdmin, isLoading: accountLoading } = useWorkspaces()
+  const queryClient = useQueryClient()
+  const {
+    isOrganizationAdmin,
+    isLoading: accountLoading,
+    workspaces,
+  } = useWorkspaces()
   const [searchParams, setSearchParams] = useSearchParams()
   const checkout = searchParams.get("checkout")
   const [pollStartedAt] = useState(() => Date.now())
@@ -73,10 +81,14 @@ export function BillingScreen() {
   // Abonnement visible : le paramètre de retour n'a plus d'objet.
   useEffect(() => {
     if (activated) {
+      // Le droit de creer un espace change avec l'abonnement.
+      void queryClient.invalidateQueries({
+        queryKey: workspaceEntitlementQueryKey,
+      })
       toast.success(t("billing.banner.activated"))
       setSearchParams({}, { replace: true })
     }
-  }, [activated, setSearchParams, t])
+  }, [activated, queryClient, setSearchParams, t])
 
   const redirect = (url: string) => {
     window.location.assign(url)
@@ -120,6 +132,12 @@ export function BillingScreen() {
   const banner = data ? billingBanner(data, checkout) : null
   const pollExpired = Date.now() - pollStartedAt >= checkoutPollLimitMs
   const options = data ? planOptions(data) : null
+  // Abonnement en cours mais aucun espace : la suite du parcours
+  // d'inscription est la creation du premier espace.
+  const subscription = data?.subscription
+  const showFirstWorkspace =
+    workspaces.length === 0 &&
+    (subscription?.status === "active" || subscription?.status === "trialing")
 
   return (
     <div className="mx-auto w-full max-w-5xl px-6 py-10">
@@ -135,6 +153,25 @@ export function BillingScreen() {
             : t(`billing.banner.${banner}`, {
                 date: format.date(data?.subscription?.endsOn ?? null),
               })}
+        </div>
+      ) : null}
+
+      {showFirstWorkspace ? (
+        <div className="mt-6 flex flex-col gap-4 rounded-xl border border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold">
+              {t("billing.firstWorkspace.title")}
+            </p>
+            <p className="mt-1 text-[13px] text-muted-foreground">
+              {t("billing.firstWorkspace.description")}
+            </p>
+          </div>
+          <Button asChild size="lg">
+            <Link to="/workspaces/new">
+              {t("billing.firstWorkspace.action")}
+              <ArrowRight />
+            </Link>
+          </Button>
         </div>
       ) : null}
 

@@ -1616,6 +1616,12 @@ export const resources = {
         },
       },
       billing: {
+        firstWorkspace: {
+          title: "Votre abonnement est actif",
+          description:
+            "Créez votre premier espace de travail pour lancer votre première évaluation.",
+          action: "Créer mon premier espace",
+        },
         eyebrow: "Organisation",
         title: "Facturation",
         description:
@@ -3529,6 +3535,12 @@ export const resources = {
         },
       },
       billing: {
+        firstWorkspace: {
+          title: "Your subscription is active",
+          description:
+            "Create your first workspace to start your first evaluation.",
+          action: "Create my first workspace",
+        },
         eyebrow: "Organization",
         title: "Billing",
         description:

@@ -1,6 +1,8 @@
+import { useQuery } from "@tanstack/react-query"
 import {
   ArrowRight,
   CalendarRange,
+  CreditCard,
   LogOut,
   ScanSearch,
   Tag,
@@ -9,6 +11,12 @@ import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 
 import { useAuth } from "@/features/auth/model/auth-provider"
+import { BILLING_PAGE_ENABLED } from "@/features/billing/model/visibility"
+import { useWorkspaces } from "@/features/workspaces/model/workspace-provider"
+import {
+  getWorkspaceCreationEntitlement,
+  workspaceEntitlementQueryKey,
+} from "@/features/workspaces/services/workspace-service"
 import { Button } from "@/shared/ui/base/button"
 import { BrandMark } from "@/shared/ui/brand-mark"
 
@@ -31,6 +39,18 @@ export function WelcomeScreen() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { session, signOut } = useAuth()
+  const { isOrganizationAdmin } = useWorkspaces()
+  // Organisation inscrite en ligne sans abonnement en cours : l'accueil
+  // mene d'abord aux offres (un espace = une evaluation de l'abonnement).
+  const entitlement = useQuery({
+    queryKey: workspaceEntitlementQueryKey,
+    queryFn: getWorkspaceCreationEntitlement,
+    enabled: Boolean(session),
+  })
+  const blocked =
+    entitlement.data && !entitlement.data.allowed ? entitlement.data : null
+  const reason = blocked?.reason ?? "SUBSCRIPTION_REQUIRED"
+  const canSubscribe = isOrganizationAdmin && BILLING_PAGE_ENABLED
 
   return (
     <main className="relative isolate flex min-h-svh flex-col overflow-hidden bg-background">
@@ -115,19 +135,52 @@ export function WelcomeScreen() {
           <div
             className={`mt-10 flex flex-col items-center gap-3 ${reveal} [animation-delay:640ms]`}
           >
-            <Button
-              className="group h-11 px-5 text-[14px]"
-              onClick={() => {
-                void navigate("/workspaces/new")
-              }}
-              size="lg"
-            >
-              {t("workspaces.welcome.action")}
-              <ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" />
-            </Button>
-            <p className="text-[12px] text-muted-foreground">
-              {t("workspaces.welcome.hint")}
-            </p>
+            {blocked ? (
+              <>
+                <p className="max-w-md text-balance text-[13px] leading-6 text-muted-foreground">
+                  {t(`workspaces.entitlement.${reason}.description`, {
+                    used: blocked.evaluationsUsed ?? 0,
+                    included: blocked.evaluationsIncluded ?? 0,
+                  })}
+                </p>
+                {canSubscribe ? (
+                  <Button
+                    className="group h-11 px-5 text-[14px]"
+                    onClick={() => {
+                      void navigate("/billing")
+                    }}
+                    size="lg"
+                  >
+                    <CreditCard />
+                    {t(`workspaces.entitlement.${reason}.action`)}
+                    <ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </Button>
+                ) : (
+                  <p className="text-[13px] font-medium">
+                    {isOrganizationAdmin
+                      ? t("workspaces.entitlement.contactSales")
+                      : t("workspaces.entitlement.contactAdmin")}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <Button
+                  className="group h-11 px-5 text-[14px]"
+                  disabled={entitlement.isPending}
+                  onClick={() => {
+                    void navigate("/workspaces/new")
+                  }}
+                  size="lg"
+                >
+                  {t("workspaces.welcome.action")}
+                  <ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                </Button>
+                <p className="text-[12px] text-muted-foreground">
+                  {t("workspaces.welcome.hint")}
+                </p>
+              </>
+            )}
           </div>
         </div>
       </section>
