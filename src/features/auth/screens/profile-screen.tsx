@@ -49,6 +49,23 @@ function ReadOnlyField({ label, value }: { label: string; value: ReactNode }) {
   )
 }
 
+/**
+ * Libellé du pays. Les organisations créées avant l'inscription en ligne
+ * (backoffice, imports) peuvent stocker un nom en clair plutôt qu'un code
+ * ISO : DisplayNames.of lève alors une RangeError, on affiche la valeur brute.
+ */
+function regionName(country: string, lang: string) {
+  try {
+    return (
+      new Intl.DisplayNames([lang], { type: "region" }).of(
+        country.toUpperCase()
+      ) ?? country
+    )
+  } catch {
+    return country
+  }
+}
+
 function errorCode(error: unknown) {
   if (error && typeof error === "object" && "code" in error) {
     return String((error as { code: unknown }).code)
@@ -173,9 +190,7 @@ export function ProfileScreen() {
 
   const organization = profile?.organization ?? null
   const countryLabel = organization?.country
-    ? (new Intl.DisplayNames([lang], { type: "region" }).of(
-        organization.country
-      ) ?? organization.country)
+    ? regionName(organization.country, lang)
     : null
 
   const memberSince = profile?.createdAt
