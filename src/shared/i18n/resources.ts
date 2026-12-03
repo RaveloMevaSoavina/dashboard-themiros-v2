@@ -99,6 +99,48 @@ export const resources = {
         aiUsage: "Consommation IA",
         billing: "Facturation",
         email: "Adresse e-mail",
+        profilePage: {
+          memberSince: "Membre depuis le {{date}}",
+          notProvided: "Non renseigné",
+          save: "Enregistrer",
+          roles: { admin: "Administrateur" },
+          identity: {
+            title: "Identité",
+            fullName: "Nom complet",
+            role: "Rôle",
+            saved: "Nom mis à jour.",
+            saveFailed: "Le nom n'a pas pu être enregistré. Réessayez.",
+          },
+          organization: {
+            title: "Organisation",
+            description:
+              "Pour modifier ces informations, contactez l'équipe Themiros.",
+            name: "Nom",
+            type: "Type",
+            country: "Pays",
+            none: "Ce compte n'est rattaché à aucune organisation.",
+          },
+          security: {
+            title: "Mot de passe",
+            description:
+              "Choisissez un nouveau mot de passe pour vous connecter à Themiros.",
+            newPassword: "Nouveau mot de passe",
+            confirmPassword: "Confirmation",
+            submit: "Changer le mot de passe",
+            saved: "Mot de passe modifié.",
+            errors: {
+              length:
+                "Le mot de passe doit contenir au moins {{count}} caractères.",
+              mismatch: "Les deux mots de passe ne correspondent pas.",
+              samePassword:
+                "Le nouveau mot de passe doit être différent de l'actuel.",
+              weak: "Ce mot de passe est trop faible. Choisissez-en un plus long ou plus varié.",
+              reauthentication:
+                "Pour des raisons de sécurité, déconnectez-vous puis reconnectez-vous avant de changer le mot de passe.",
+              failed: "Le mot de passe n'a pas pu être modifié. Réessayez.",
+            },
+          },
+        },
         theme: {
           label: "Thème",
           dark: "Sombre",
@@ -2049,6 +2091,46 @@ export const resources = {
         aiUsage: "AI usage",
         billing: "Billing",
         email: "Email address",
+        profilePage: {
+          memberSince: "Member since {{date}}",
+          notProvided: "Not provided",
+          save: "Save",
+          roles: { admin: "Administrator" },
+          identity: {
+            title: "Identity",
+            fullName: "Full name",
+            role: "Role",
+            saved: "Name updated.",
+            saveFailed: "The name could not be saved. Try again.",
+          },
+          organization: {
+            title: "Organization",
+            description: "To change these details, contact the Themiros team.",
+            name: "Name",
+            type: "Type",
+            country: "Country",
+            none: "This account is not linked to any organization.",
+          },
+          security: {
+            title: "Password",
+            description: "Choose a new password to sign in to Themiros.",
+            newPassword: "New password",
+            confirmPassword: "Confirmation",
+            submit: "Change password",
+            saved: "Password changed.",
+            errors: {
+              length:
+                "The password must be at least {{count}} characters long.",
+              mismatch: "The two passwords do not match.",
+              samePassword:
+                "The new password must differ from the current one.",
+              weak: "This password is too weak. Choose a longer or more varied one.",
+              reauthentication:
+                "For security reasons, sign out and sign back in before changing your password.",
+              failed: "The password could not be changed. Try again.",
+            },
+          },
+        },
         theme: {
           label: "Theme",
           dark: "Dark",
