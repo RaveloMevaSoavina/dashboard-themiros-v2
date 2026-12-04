@@ -8,7 +8,8 @@ export type TeamMember = {
   id: string
   email: string
   fullName: string | null
-  role: InvitationRole | null
+  /** superadmin : equipe Themiros, geree depuis le backoffice seulement. */
+  role: InvitationRole | "superadmin" | null
   isSelf: boolean
   lastSignInAt: string | null
   /** Bloque : plus de connexion possible, rien n'est efface. */
@@ -37,7 +38,7 @@ type TeamRow = {
     id: string
     email: string
     full_name: string | null
-    role: InvitationRole | null
+    role: InvitationRole | "superadmin" | null
     is_self: boolean
     last_sign_in_at: string | null
     archived_at: string | null

@@ -1,7 +1,12 @@
 import type { OrganizationType } from "@/features/auth/services/auth-service"
 import { supabase } from "@/shared/lib/supabase"
 
-export type ProfileRole = "admin" | "decideur" | "pmu" | "analyste"
+export type ProfileRole =
+  | "superadmin"
+  | "admin"
+  | "decideur"
+  | "pmu"
+  | "analyste"
 
 export type AccountProfile = {
   fullName: string | null

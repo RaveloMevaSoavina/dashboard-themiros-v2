@@ -39,8 +39,8 @@ insert into public.profiles (id) values
   ('22222222-2222-2222-2222-222222222222'),
   ('33333333-3333-3333-3333-333333333333')
 on conflict (id) do nothing;
-insert into public.platform_admins (profile_id)
-values ('11111111-1111-1111-1111-111111111111');
+-- Superadmin : seul rôle qui ouvre le backoffice.
+update public.profiles set role = 'superadmin' where id = '11111111-1111-1111-1111-111111111111';
 insert into public.organizations (id, name) values
   ('a0000000-0000-0000-0000-000000000001', 'Organisation cliente'),
   ('a0000000-0000-0000-0000-000000000002', 'Autre organisation');
@@ -74,8 +74,8 @@ select is(
   'l''admin plateforme voit toutes les organisations'
 );
 select throws_ok(
-  $$select public.backoffice_set_platform_admin('11111111-1111-1111-1111-111111111111', false)$$,
-  '42501', 'CANNOT_REVOKE_SELF',
+  $$select public.backoffice_update_profile('11111111-1111-1111-1111-111111111111', 'Staff', 'admin', null)$$,
+  '22023', 'CANNOT_REVOKE_SELF',
   'l''admin ne se retire pas lui-même'
 );
 

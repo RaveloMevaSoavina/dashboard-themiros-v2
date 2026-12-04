@@ -183,8 +183,8 @@ export function ProfileScreen() {
   )
 
   const roleLabel = profile?.role
-    ? profile.role === "admin"
-      ? t("account.profilePage.roles.admin")
+    ? profile.role === "admin" || profile.role === "superadmin"
+      ? t(`account.profilePage.roles.${profile.role}`)
       : t(`personas.${profile.role}.name`)
     : null
 

@@ -62,6 +62,7 @@ import {
 
 const knownErrors = new Set([
   "CANNOT_MANAGE_SELF",
+  "CANNOT_MANAGE_SUPERADMIN",
   "MEMBER_NOT_FOUND",
   "PROFILE_HAS_RECORDS",
   "INVITATION_NOT_FOUND",
@@ -157,11 +158,11 @@ export function TeamScreen() {
     },
   })
 
-  const roleName = (role: InvitationRole | null) =>
+  const roleName = (role: TeamMember["role"]) =>
     role === null
       ? "—"
-      : role === "admin"
-        ? t("account.profilePage.roles.admin")
+      : role === "admin" || role === "superadmin"
+        ? t(`account.profilePage.roles.${role}`)
         : t(`personas.${role}.name`)
 
   const header = (
@@ -246,7 +247,7 @@ export function TeamScreen() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      {member.isSelf ? (
+                      {member.isSelf || member.role === "superadmin" ? (
                         <span className="text-[13px]">
                           {roleName(member.role)}
                         </span>
@@ -305,7 +306,7 @@ export function TeamScreen() {
                       {member.workspaceCount}
                     </TableCell>
                     <TableCell>
-                      {member.isSelf ? null : (
+                      {member.isSelf || member.role === "superadmin" ? null : (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button

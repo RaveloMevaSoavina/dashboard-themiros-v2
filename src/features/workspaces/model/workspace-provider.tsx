@@ -10,6 +10,7 @@ import { useNavigate, useParams } from "react-router-dom"
 
 import { useAuth } from "@/features/auth/model/auth-provider"
 import {
+  isAdminRole,
   type Persona,
   personaFromProfileRole,
   type Workspace,
@@ -37,8 +38,8 @@ type WorkspaceContextValue = {
   error: Error | null
   /** Persona de lecture impose par le role du compte (`profiles.role`). */
   persona: Persona
-  /** Administrateur de l'organisation (`profiles.role = 'admin'`) : ouvre
-      la facturation. */
+  /** Administrateur de l'organisation (`admin` ou `superadmin`) : ouvre
+      l'equipe et la facturation. */
   isOrganizationAdmin: boolean
   selectWorkspace: (workspaceId: string) => void
   refetch: () => void
@@ -123,7 +124,7 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
       isLoading: workspacesQuery.isPending || accountQuery.isPending,
       error: workspacesQuery.error ?? accountQuery.error,
       persona,
-      isOrganizationAdmin: accountQuery.data?.role === "admin",
+      isOrganizationAdmin: isAdminRole(accountQuery.data?.role),
       selectWorkspace,
       refetch: () => {
         void workspacesQuery.refetch()

@@ -104,7 +104,7 @@ export const resources = {
           memberSince: "Membre depuis le {{date}}",
           notProvided: "Non renseigné",
           save: "Enregistrer",
-          roles: { admin: "Administrateur" },
+          roles: { superadmin: "Superadmin", admin: "Administrateur" },
           identity: {
             title: "Identité",
             fullName: "Nom complet",
@@ -2090,6 +2090,8 @@ export const resources = {
           errors: {
             CANNOT_MANAGE_SELF:
               "Vous ne pouvez pas modifier votre propre compte ici.",
+            CANNOT_MANAGE_SUPERADMIN:
+              "Ce compte appartient à l'équipe Themiros : il se gère depuis le backoffice.",
             MEMBER_NOT_FOUND:
               "Ce membre ne fait plus partie de l'organisation.",
             PROFILE_HAS_RECORDS:
@@ -2247,7 +2249,7 @@ export const resources = {
           memberSince: "Member since {{date}}",
           notProvided: "Not provided",
           save: "Save",
-          roles: { admin: "Administrator" },
+          roles: { superadmin: "Superadmin", admin: "Administrator" },
           identity: {
             title: "Identity",
             fullName: "Full name",
@@ -4191,6 +4193,8 @@ export const resources = {
           },
           errors: {
             CANNOT_MANAGE_SELF: "You cannot change your own account here.",
+            CANNOT_MANAGE_SUPERADMIN:
+              "This account belongs to the Themiros team: it is managed from the backoffice.",
             MEMBER_NOT_FOUND:
               "This member is no longer part of the organization.",
             PROFILE_HAS_RECORDS:

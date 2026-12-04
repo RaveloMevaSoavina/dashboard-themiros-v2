@@ -27,8 +27,8 @@ insert into public.profiles (id) values
   ('d2222222-2222-2222-2222-222222222222'),
   ('d3333333-3333-3333-3333-333333333333')
 on conflict (id) do nothing;
-insert into public.platform_admins (profile_id)
-values ('d1111111-1111-1111-1111-111111111111');
+-- Superadmin : seul rôle qui ouvre le backoffice.
+update public.profiles set role = 'superadmin' where id = 'd1111111-1111-1111-1111-111111111111';
 insert into public.organizations (id, name)
 values ('d0000000-0000-0000-0000-000000000000', 'Delete Org');
 insert into public.organization_invitations (organization_id, email, role, workspace_role, user_id)

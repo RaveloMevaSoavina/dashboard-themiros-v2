@@ -25,8 +25,8 @@ insert into public.profiles (id, full_name) values
   ('a1111111-1111-1111-1111-111111111111', 'Staff'),
   ('a2222222-2222-2222-2222-222222222222', 'Client')
 on conflict (id) do update set full_name = excluded.full_name;
-insert into public.platform_admins (profile_id)
-values ('a1111111-1111-1111-1111-111111111111');
+-- Superadmin : seul rôle qui ouvre le backoffice.
+update public.profiles set role = 'superadmin' where id = 'a1111111-1111-1111-1111-111111111111';
 
 set local role authenticated;
 

@@ -1,14 +1,15 @@
-import type {
-  CreateWorkspaceInput,
-  FrameworkStatus,
-  MemberRole,
-  ObjectType,
-  UpdateWorkspaceInput,
-  Workspace,
-  WorkspaceDetails,
-  WorkspaceFinancierInput,
-  WorkspaceLanguage,
-  WorkspaceStage,
+import {
+  type CreateWorkspaceInput,
+  type FrameworkStatus,
+  isAdminRole,
+  type MemberRole,
+  type ObjectType,
+  type UpdateWorkspaceInput,
+  type Workspace,
+  type WorkspaceDetails,
+  type WorkspaceFinancierInput,
+  type WorkspaceLanguage,
+  type WorkspaceStage,
 } from "@/features/workspaces/model/types"
 import { supabase } from "@/shared/lib/supabase"
 
@@ -225,7 +226,7 @@ export async function createWorkspace(
     throw new Error("The authenticated account has no organization")
   }
 
-  if (profile.role !== "admin") {
+  if (!isAdminRole(profile.role)) {
     throw new Error("Only an organization administrator can create a workspace")
   }
 

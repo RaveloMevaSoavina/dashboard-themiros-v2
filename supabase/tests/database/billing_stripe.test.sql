@@ -44,8 +44,8 @@ insert into public.profiles (id) values
   ('44444444-4444-4444-4444-444444444444'),
   ('55555555-5555-5555-5555-555555555555')
 on conflict (id) do nothing;
-insert into public.platform_admins (profile_id)
-values ('11111111-1111-1111-1111-111111111111');
+-- Superadmin : seul rôle qui ouvre le backoffice.
+update public.profiles set role = 'superadmin' where id = '11111111-1111-1111-1111-111111111111';
 insert into public.organizations (id, name) values
   ('a0000000-0000-0000-0000-000000000001', 'Organisation cliente'),
   ('a0000000-0000-0000-0000-000000000002', 'Autre organisation');

@@ -82,11 +82,19 @@ export function isPersona(value: unknown): value is Persona {
 }
 
 /**
+ * Administrateur de son organisation : `admin`, ou `superadmin` (equipe
+ * Themiros, seule a ouvrir le backoffice) quand il en a une.
+ */
+export function isAdminRole(role: string | null | undefined) {
+  return role === "admin" || role === "superadmin"
+}
+
+/**
  * Persona de lecture derive de `profiles.role` : l'utilisateur ne le choisit
  * pas, il reflete le role du compte. L'admin lit tout, comme l'Analyste.
  */
 export function personaFromProfileRole(role: string | null): Persona {
-  if (role === "admin") {
+  if (isAdminRole(role)) {
     return "analyste"
   }
 
