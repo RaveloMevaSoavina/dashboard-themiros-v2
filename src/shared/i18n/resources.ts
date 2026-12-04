@@ -1991,6 +1991,37 @@ export const resources = {
           eventId: "Identifiant de l'événement",
         },
       },
+      team: {
+        invite: {
+          button: "Inviter un collaborateur",
+          title: "Inviter un collaborateur",
+          description:
+            "Un lien de connexion lui sera envoyé par e-mail. Il aura accès à tous les espaces de l'organisation, présents et à venir ; son rôle détermine ce qu'il y voit.",
+          email: "Adresse e-mail",
+          emailPlaceholder: "prenom.nom@organisation.org",
+          fullName: "Nom complet (facultatif)",
+          role: "Rôle",
+          adminDescription:
+            "Tout le détail, plus la gestion des espaces, de l'équipe et de la facturation.",
+          cancel: "Annuler",
+          submit: "Envoyer l'invitation",
+          sent: "Invitation envoyée à {{email}}",
+          attached: "{{email}} a été ajouté à l'organisation",
+          errors: {
+            INVITATION_ALREADY_EXISTS:
+              "Une invitation est déjà en attente pour cette adresse.",
+            USER_ALREADY_IN_ORGANIZATION:
+              "Cette personne fait déjà partie de l'organisation.",
+            USER_IN_OTHER_ORGANIZATION:
+              "Cette adresse est rattachée à une autre organisation.",
+            DATABASE_ACCESS_DENIED:
+              "Seul un administrateur de l'organisation peut inviter.",
+            INVITATION_EMAIL_FAILED:
+              "L'e-mail n'a pas pu partir. Réessayez dans un instant.",
+            generic: "L'invitation n'a pas pu être envoyée.",
+          },
+        },
+      },
       placeholder: {
         description: "Cet écran arrive dans un prochain sprint.",
       },
@@ -3940,6 +3971,37 @@ export const resources = {
           runId: "Run",
           engineVersion: "Engine version",
           eventId: "Event ID",
+        },
+      },
+      team: {
+        invite: {
+          button: "Invite a collaborator",
+          title: "Invite a collaborator",
+          description:
+            "They will receive a sign-in link by email. They will get access to every workspace of the organization, current and future; their role decides what they see.",
+          email: "Email address",
+          emailPlaceholder: "first.last@organization.org",
+          fullName: "Full name (optional)",
+          role: "Role",
+          adminDescription:
+            "Full detail, plus managing workspaces, the team and billing.",
+          cancel: "Cancel",
+          submit: "Send invitation",
+          sent: "Invitation sent to {{email}}",
+          attached: "{{email}} was added to the organization",
+          errors: {
+            INVITATION_ALREADY_EXISTS:
+              "An invitation is already pending for this address.",
+            USER_ALREADY_IN_ORGANIZATION:
+              "This person is already part of the organization.",
+            USER_IN_OTHER_ORGANIZATION:
+              "This address belongs to another organization.",
+            DATABASE_ACCESS_DENIED:
+              "Only an organization administrator can invite.",
+            INVITATION_EMAIL_FAILED:
+              "The email could not be sent. Try again in a moment.",
+            generic: "The invitation could not be sent.",
+          },
         },
       },
       placeholder: {
