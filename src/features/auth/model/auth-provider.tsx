@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react"
 
@@ -66,14 +67,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // exemple une liste d'espaces vide qui renvoie vers /welcome). L'effet
   // s'execute apres le demontage des ecrans proteges : aucune requete n'est
   // relancee sans jeton.
+  //
+  // Seulement a la sortie d'un compte : au demarrage, `session` vaut `null`
+  // avant meme la lecture de la session, et purger a ce moment annulait les
+  // requetes des pages publiques en cours (l'apercu d'une invitation restait
+  // en chargement sans fin).
   const userId = session?.user.id ?? null
+  const previousUserId = useRef<string | null>(null)
 
   useEffect(() => {
-    if (!userId) {
+    if (previousUserId.current && !userId) {
       queryClient.removeQueries({
         predicate: (query) => query.queryKey[0] !== "auth",
       })
     }
+    previousUserId.current = userId
   }, [queryClient, userId])
 
   const signOutMutation = useMutation({
