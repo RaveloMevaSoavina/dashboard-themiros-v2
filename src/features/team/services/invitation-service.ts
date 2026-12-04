@@ -44,3 +44,46 @@ export async function inviteCollaborator(input: InviteCollaboratorInput) {
     }
   )
 }
+
+/**
+ * Page publique d'acceptation. password : aucun compte, l'invite choisit
+ * son mot de passe ; sign_in : un compte existe, il se connecte d'abord.
+ */
+export type InvitationPreview = {
+  email: string
+  full_name: string | null
+  role: InvitationRole
+  organization_name: string
+  inviter_name: string | null
+  status: "pending" | "accepted" | "revoked" | "expired"
+  mode: "password" | "sign_in"
+}
+
+export async function previewInvitation(token: string) {
+  return apiRequest<InvitationPreview>("/api/v1/invitations/preview", {
+    method: "POST",
+    accessToken: null,
+    body: JSON.stringify({ token }),
+  })
+}
+
+/**
+ * Sans session, `password` cree le compte ; avec une session, le compte
+ * connecte (meme adresse) est rattache. Rien n'existe avant cet appel.
+ */
+export async function acceptInvitation(input: {
+  token: string
+  fullName?: string
+  password?: string
+  accessToken: string | null
+}) {
+  return apiRequest<{ email: string }>("/api/v1/invitations/accept", {
+    method: "POST",
+    accessToken: input.accessToken,
+    body: JSON.stringify({
+      token: input.token,
+      full_name: input.fullName?.trim() || null,
+      password: input.password || null,
+    }),
+  })
+}

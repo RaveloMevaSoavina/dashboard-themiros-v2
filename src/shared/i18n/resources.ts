@@ -2018,7 +2018,45 @@ export const resources = {
               "Seul un administrateur de l'organisation peut inviter.",
             INVITATION_EMAIL_FAILED:
               "L'e-mail n'a pas pu partir. Réessayez dans un instant.",
+            INVITATION_NOT_CONFIGURED:
+              "L'envoi des invitations n'est pas encore configuré.",
             generic: "L'invitation n'a pas pu être envoyée.",
+          },
+        },
+        accept: {
+          loading: "Ouverture de l'invitation…",
+          title: "Rejoindre {{organization}}",
+          byInviter: "{{inviter}} vous invite en tant que {{role}}.",
+          asRole: "Vous êtes invité en tant que {{role}}.",
+          fullName: "Nom complet",
+          newPassword: "Choisissez un mot de passe (8 caractères min.)",
+          confirmPassword: "Confirmez le mot de passe",
+          passwordMismatch: "Les deux mots de passe ne correspondent pas.",
+          existingAccount:
+            "Un compte existe déjà pour cette adresse : connectez-vous pour accepter.",
+          otherAccount:
+            "Vous êtes connecté en tant que {{current}}. Cette invitation est destinée à {{email}}.",
+          signOut: "Se déconnecter",
+          submit: "Rejoindre l'équipe",
+          success: "Bienvenue dans {{organization}}",
+          unavailableTitle: "Invitation indisponible",
+          errors: {
+            INVITATION_NOT_FOUND:
+              "Ce lien est invalide ou a été remplacé par une invitation plus récente.",
+            INVITATION_EXPIRED:
+              "Ce lien a expiré. Demandez à l'administrateur de vous inviter à nouveau.",
+            INVITATION_REVOKED: "Cette invitation a été annulée.",
+            INVITATION_ALREADY_ACCEPTED:
+              "Cette invitation a déjà été acceptée : connectez-vous.",
+            INVITATION_EMAIL_MISMATCH:
+              "Connectez-vous avec l'adresse à laquelle l'invitation a été envoyée.",
+            INVITATION_SIGN_IN_REQUIRED:
+              "Un compte existe déjà pour cette adresse : connectez-vous.",
+            USER_IN_OTHER_ORGANIZATION:
+              "Cette adresse est rattachée à une autre organisation.",
+            WEAK_PASSWORD: "Mot de passe trop faible.",
+            signIn: "Mot de passe incorrect.",
+            generic: "L'invitation n'a pas pu être acceptée. Réessayez.",
           },
         },
       },
@@ -4000,7 +4038,45 @@ export const resources = {
               "Only an organization administrator can invite.",
             INVITATION_EMAIL_FAILED:
               "The email could not be sent. Try again in a moment.",
+            INVITATION_NOT_CONFIGURED:
+              "Sending invitations is not configured yet.",
             generic: "The invitation could not be sent.",
+          },
+        },
+        accept: {
+          loading: "Opening the invitation…",
+          title: "Join {{organization}}",
+          byInviter: "{{inviter}} invites you as {{role}}.",
+          asRole: "You are invited as {{role}}.",
+          fullName: "Full name",
+          newPassword: "Choose a password (8 characters min.)",
+          confirmPassword: "Confirm the password",
+          passwordMismatch: "The two passwords do not match.",
+          existingAccount:
+            "An account already exists for this address: sign in to accept.",
+          otherAccount:
+            "You are signed in as {{current}}. This invitation is for {{email}}.",
+          signOut: "Sign out",
+          submit: "Join the team",
+          success: "Welcome to {{organization}}",
+          unavailableTitle: "Invitation unavailable",
+          errors: {
+            INVITATION_NOT_FOUND:
+              "This link is invalid or was replaced by a newer invitation.",
+            INVITATION_EXPIRED:
+              "This link has expired. Ask the administrator to invite you again.",
+            INVITATION_REVOKED: "This invitation was cancelled.",
+            INVITATION_ALREADY_ACCEPTED:
+              "This invitation was already accepted: sign in.",
+            INVITATION_EMAIL_MISMATCH:
+              "Sign in with the address the invitation was sent to.",
+            INVITATION_SIGN_IN_REQUIRED:
+              "An account already exists for this address: sign in.",
+            USER_IN_OTHER_ORGANIZATION:
+              "This address belongs to another organization.",
+            WEAK_PASSWORD: "Password too weak.",
+            signIn: "Incorrect password.",
+            generic: "The invitation could not be accepted. Try again.",
           },
         },
       },

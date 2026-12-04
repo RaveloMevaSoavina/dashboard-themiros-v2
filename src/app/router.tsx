@@ -31,6 +31,7 @@ import { LayerBScreen } from "@/features/evaluations/screens/layer-b-screen"
 import { PillarDetailScreen } from "@/features/evaluations/screens/pillar-detail-screen"
 import { SynthesisScreen } from "@/features/evaluations/screens/synthesis-screen"
 import { ExportsScreen } from "@/features/exports/screens/exports-screen"
+import { AcceptInvitationScreen } from "@/features/team/screens/accept-invitation-screen"
 import { AI_USAGE_PAGE_ENABLED } from "@/features/usage/model/visibility"
 import { AiUsageScreen } from "@/features/usage/screens/ai-usage-screen"
 import { CreateWorkspaceScreen } from "@/features/workspaces/screens/create-workspace-screen"
@@ -138,6 +139,11 @@ export const appRouter = createBrowserRouter([
       {
         path: "/auth/confirm",
         element: <ConfirmSignupScreen />,
+      },
+      {
+        // Publique, connecte ou non : l'invite peut deja avoir un compte.
+        path: "/invitation",
+        element: <AcceptInvitationScreen />,
       },
       {
         element: <PublicOnlyRoute />,
