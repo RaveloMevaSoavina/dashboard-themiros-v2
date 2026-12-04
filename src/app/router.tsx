@@ -32,6 +32,7 @@ import { PillarDetailScreen } from "@/features/evaluations/screens/pillar-detail
 import { SynthesisScreen } from "@/features/evaluations/screens/synthesis-screen"
 import { ExportsScreen } from "@/features/exports/screens/exports-screen"
 import { AcceptInvitationScreen } from "@/features/team/screens/accept-invitation-screen"
+import { TeamScreen } from "@/features/team/screens/team-screen"
 import { AI_USAGE_PAGE_ENABLED } from "@/features/usage/model/visibility"
 import { AiUsageScreen } from "@/features/usage/screens/ai-usage-screen"
 import { CreateWorkspaceScreen } from "@/features/workspaces/screens/create-workspace-screen"
@@ -203,6 +204,8 @@ export const appRouter = createBrowserRouter([
                         path: "/profile",
                         element: <ProfileScreen />,
                       },
+                      /* Equipe de l'organisation (menu du compte). */
+                      { path: "/team", element: <TeamScreen /> },
                       /* Facturation de l'organisation (menu du compte). */
                       ...(BILLING_PAGE_ENABLED
                         ? [{ path: "/billing", element: <BillingScreen /> }]

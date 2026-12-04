@@ -98,6 +98,7 @@ export const resources = {
         profile: "Profil",
         aiUsage: "Consommation IA",
         billing: "Facturation",
+        team: "Équipe",
         email: "Adresse e-mail",
         profilePage: {
           memberSince: "Membre depuis le {{date}}",
@@ -2023,6 +2024,87 @@ export const resources = {
             generic: "L'invitation n'a pas pu être envoyée.",
           },
         },
+        screen: {
+          eyebrow: "Organisation",
+          title: "Équipe",
+          description:
+            "Les collaborateurs de l'organisation et les invitations en attente. Le rôle décide de ce que chacun voit dans tous les espaces.",
+          adminOnly: "Réservé aux administrateurs de l'organisation.",
+          members: "Membres ({{count}})",
+          invitations: "Invitations en attente ({{count}})",
+          noInvitations: "Aucune invitation en attente.",
+          you: "Vous",
+          columns: {
+            member: "Membre",
+            email: "Adresse",
+            role: "Rôle",
+            status: "Statut",
+            lastSignIn: "Dernière connexion",
+            workspaces: "Espaces",
+            sentAt: "Envoyée le",
+            invitedBy: "Invité par",
+            actions: "Actions",
+          },
+          status: {
+            active: "Actif",
+            blocked: "Bloqué",
+            neverSignedIn: "Jamais connecté",
+            pending: "En attente",
+            expired: "Expirée",
+          },
+          actions: {
+            block: "Bloquer l'accès",
+            unblock: "Débloquer",
+            delete: "Supprimer le compte",
+            resend: "Renvoyer l'invitation",
+            revoke: "Annuler l'invitation",
+          },
+          confirm: {
+            block: {
+              title: "Bloquer l'accès ?",
+              description:
+                "{{name}} ne pourra plus se connecter. Rien n'est effacé : vous pourrez le débloquer à tout moment.",
+              confirm: "Bloquer",
+            },
+            delete: {
+              title: "Supprimer le compte ?",
+              description:
+                "Le compte de {{name}} sera supprimé définitivement. Si cette personne a déjà produit des données, la suppression est refusée : bloquez-la plutôt.",
+              confirm: "Supprimer",
+            },
+            revoke: {
+              title: "Annuler l'invitation ?",
+              description:
+                "Le lien envoyé à {{name}} ne fonctionnera plus. Vous pourrez l'inviter de nouveau.",
+              confirm: "Annuler l'invitation",
+            },
+          },
+          success: {
+            role: "Rôle de {{name}} mis à jour",
+            block: "{{name}} est bloqué",
+            unblock: "{{name}} est débloqué",
+            delete: "Compte de {{name}} supprimé",
+            resend: "Nouvelle invitation envoyée à {{name}}",
+            revoke: "Invitation de {{name}} annulée",
+          },
+          errors: {
+            CANNOT_MANAGE_SELF:
+              "Vous ne pouvez pas modifier votre propre compte ici.",
+            MEMBER_NOT_FOUND:
+              "Ce membre ne fait plus partie de l'organisation.",
+            PROFILE_HAS_RECORDS:
+              "Ce membre a déjà produit des données : il ne peut pas être supprimé. Bloquez-le plutôt.",
+            INVITATION_NOT_FOUND: "Cette invitation n'existe plus.",
+            INVITATION_NOT_PENDING: "Cette invitation n'est plus en attente.",
+            INVITATION_EMAIL_FAILED:
+              "L'e-mail n'a pas pu partir. Réessayez dans un instant.",
+            INVITATION_NOT_CONFIGURED:
+              "L'envoi des invitations n'est pas encore configuré.",
+            USER_BAN_FAILED:
+              "Le blocage n'a pas pu être appliqué. Réessayez dans un instant.",
+            generic: "L'action n'a pas pu aboutir. Réessayez.",
+          },
+        },
         accept: {
           loading: "Ouverture de l'invitation…",
           title: "Rejoindre {{organization}}",
@@ -2159,6 +2241,7 @@ export const resources = {
         profile: "Profile",
         aiUsage: "AI usage",
         billing: "Billing",
+        team: "Team",
         email: "Email address",
         profilePage: {
           memberSince: "Member since {{date}}",
@@ -4041,6 +4124,86 @@ export const resources = {
             INVITATION_NOT_CONFIGURED:
               "Sending invitations is not configured yet.",
             generic: "The invitation could not be sent.",
+          },
+        },
+        screen: {
+          eyebrow: "Organization",
+          title: "Team",
+          description:
+            "The organization's collaborators and pending invitations. The role decides what each person sees across all workspaces.",
+          adminOnly: "Reserved to organization administrators.",
+          members: "Members ({{count}})",
+          invitations: "Pending invitations ({{count}})",
+          noInvitations: "No pending invitation.",
+          you: "You",
+          columns: {
+            member: "Member",
+            email: "Address",
+            role: "Role",
+            status: "Status",
+            lastSignIn: "Last sign-in",
+            workspaces: "Workspaces",
+            sentAt: "Sent on",
+            invitedBy: "Invited by",
+            actions: "Actions",
+          },
+          status: {
+            active: "Active",
+            blocked: "Blocked",
+            neverSignedIn: "Never signed in",
+            pending: "Pending",
+            expired: "Expired",
+          },
+          actions: {
+            block: "Block access",
+            unblock: "Unblock",
+            delete: "Delete account",
+            resend: "Resend invitation",
+            revoke: "Cancel invitation",
+          },
+          confirm: {
+            block: {
+              title: "Block access?",
+              description:
+                "{{name}} will no longer be able to sign in. Nothing is erased: you can unblock them at any time.",
+              confirm: "Block",
+            },
+            delete: {
+              title: "Delete the account?",
+              description:
+                "{{name}}'s account will be permanently deleted. If this person already produced data, deletion is refused: block them instead.",
+              confirm: "Delete",
+            },
+            revoke: {
+              title: "Cancel the invitation?",
+              description:
+                "The link sent to {{name}} will stop working. You can invite them again.",
+              confirm: "Cancel invitation",
+            },
+          },
+          success: {
+            role: "{{name}}'s role updated",
+            block: "{{name}} is blocked",
+            unblock: "{{name}} is unblocked",
+            delete: "{{name}}'s account deleted",
+            resend: "New invitation sent to {{name}}",
+            revoke: "Invitation for {{name}} cancelled",
+          },
+          errors: {
+            CANNOT_MANAGE_SELF: "You cannot change your own account here.",
+            MEMBER_NOT_FOUND:
+              "This member is no longer part of the organization.",
+            PROFILE_HAS_RECORDS:
+              "This member already produced data and cannot be deleted. Block them instead.",
+            INVITATION_NOT_FOUND: "This invitation no longer exists.",
+            INVITATION_NOT_PENDING: "This invitation is no longer pending.",
+            INVITATION_EMAIL_FAILED:
+              "The email could not be sent. Try again in a moment.",
+            INVITATION_NOT_CONFIGURED:
+              "Sending invitations is not configured yet.",
+            USER_BAN_FAILED:
+              "The block could not be applied. Try again in a moment.",
+            generic: "The action could not be completed. Try again.",
           },
         },
         accept: {

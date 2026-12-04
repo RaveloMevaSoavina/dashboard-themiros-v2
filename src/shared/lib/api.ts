@@ -59,6 +59,14 @@ export async function apiRequest<T>(
   return (await response.json()) as T
 }
 
+/** Action sans corps de réponse (204). */
+export async function apiSend(
+  path: string,
+  options: RequestInit & { accessToken: string | null }
+): Promise<void> {
+  await apiFetch(path, options)
+}
+
 /** Fichier produit par l'API, avec le nom qu'elle lui donne. */
 export async function apiDownload(
   path: string,

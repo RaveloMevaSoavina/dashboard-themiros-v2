@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { LoaderCircle, Send } from "lucide-react"
 import { type FormEvent, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -9,6 +9,7 @@ import {
   invitationRoles,
   inviteCollaborator,
 } from "@/features/team/services/invitation-service"
+import { teamQueryKey } from "@/features/team/services/team-service"
 import { ApiError } from "@/shared/lib/api"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/base/button"
@@ -46,6 +47,7 @@ export function InviteCollaboratorDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
   const [email, setEmail] = useState("")
   const [fullName, setFullName] = useState("")
   const [role, setRole] = useState<InvitationRole>("analyste")
@@ -61,6 +63,7 @@ export function InviteCollaboratorDialog({
       )
       reset()
       onOpenChange(false)
+      void queryClient.invalidateQueries({ queryKey: teamQueryKey })
     },
   })
 

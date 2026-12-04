@@ -7,6 +7,7 @@ import {
   Moon,
   Sun,
   UserRound,
+  Users,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
@@ -119,6 +120,18 @@ export function AccountMenu() {
               <UserRound />
               {t("account.profile")}
             </DropdownMenuItem>
+
+            {/* Equipe de l'organisation : administrateurs seulement. */}
+            {isOrganizationAdmin ? (
+              <DropdownMenuItem
+                onSelect={() => {
+                  void navigate("/team")
+                }}
+              >
+                <Users />
+                {t("account.team")}
+              </DropdownMenuItem>
+            ) : null}
 
             {/* Facturation de l'organisation : administrateurs seulement. */}
             {BILLING_PAGE_ENABLED && isOrganizationAdmin ? (
