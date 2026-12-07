@@ -84,6 +84,26 @@ export async function updateFullName(userId: string, fullName: string) {
   }
 }
 
+/**
+ * Renomme l'organisation du compte ; la base le réserve à son administrateur
+ * (organization_rename).
+ */
+export async function renameOrganization(name: string) {
+  const normalized = name.trim()
+
+  if (!normalized) {
+    throw new Error("ORGANIZATION_NAME_REQUIRED")
+  }
+
+  const { error } = await supabase.rpc("organization_rename", {
+    p_name: normalized,
+  })
+
+  if (error) {
+    throw error
+  }
+}
+
 export async function updatePassword(password: string) {
   const { error } = await supabase.auth.updateUser({ password })
 

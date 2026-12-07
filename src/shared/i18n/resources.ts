@@ -116,6 +116,11 @@ export const resources = {
             title: "Organisation",
             description:
               "Pour modifier ces informations, contactez l'équipe Themiros.",
+            adminDescription:
+              "En tant qu'administrateur, vous pouvez renommer l'organisation. Pour modifier le type ou le pays, contactez l'équipe Themiros.",
+            saved: "Nom de l'organisation mis à jour.",
+            saveFailed:
+              "Le nom de l'organisation n'a pas pu être enregistré. Réessayez.",
             name: "Nom",
             type: "Type",
             country: "Pays",
@@ -2260,6 +2265,10 @@ export const resources = {
           organization: {
             title: "Organization",
             description: "To change these details, contact the Themiros team.",
+            adminDescription:
+              "As an administrator, you can rename the organization. To change its type or country, contact the Themiros team.",
+            saved: "Organization name updated.",
+            saveFailed: "The organization name could not be saved. Try again.",
             name: "Name",
             type: "Type",
             country: "Country",

@@ -7,9 +7,11 @@ import { toast } from "sonner"
 import { useAuth } from "@/features/auth/model/auth-provider"
 import {
   getAccountProfile,
+  renameOrganization,
   updateFullName,
   updatePassword,
 } from "@/features/auth/services/profile-service"
+import { teamQueryKey } from "@/features/team/services/team-service"
 import { Button } from "@/shared/ui/base/button"
 import { Input } from "@/shared/ui/base/input"
 import { Label } from "@/shared/ui/base/label"
@@ -117,6 +119,43 @@ export function ProfileScreen() {
       toast.error(t("account.profilePage.identity.saveFailed"))
     },
   })
+
+  // Nom de l'organisation : modifiable par son administrateur seulement (la
+  // base le vérifie aussi, organization_rename).
+  const isOrganizationAdmin =
+    profile?.role === "admin" || profile?.role === "superadmin"
+  const [organizationName, setOrganizationName] = useState("")
+  useEffect(() => {
+    setOrganizationName(profile?.organization?.name ?? "")
+  }, [profile?.organization?.name])
+
+  const organizationMutation = useMutation({
+    mutationFn: () => renameOrganization(organizationName),
+    onSuccess: async () => {
+      toast.success(t("account.profilePage.organization.saved"))
+      // Le nom apparaît aussi dans les espaces et leur contexte de création.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["account", "profile"] }),
+        queryClient.invalidateQueries({ queryKey: ["workspaces"] }),
+        queryClient.invalidateQueries({ queryKey: teamQueryKey }),
+      ])
+    },
+    onError: () => {
+      toast.error(t("account.profilePage.organization.saveFailed"))
+    },
+  })
+
+  const trimmedOrganizationName = organizationName.trim()
+  const organizationNameChanged =
+    trimmedOrganizationName.length > 0 &&
+    trimmedOrganizationName !== (profile?.organization?.name ?? "")
+
+  function submitOrganizationName(event: FormEvent) {
+    event.preventDefault()
+    if (organizationNameChanged) {
+      organizationMutation.mutate()
+    }
+  }
 
   const [password, setPassword] = useState("")
   const [passwordConfirmation, setPasswordConfirmation] = useState("")
@@ -255,30 +294,73 @@ export function ProfileScreen() {
         </Section>
 
         <Section
-          description={t("account.profilePage.organization.description")}
+          description={
+            organization && isOrganizationAdmin
+              ? t("account.profilePage.organization.adminDescription")
+              : t("account.profilePage.organization.description")
+          }
           title={t("account.profilePage.organization.title")}
         >
           {profileQuery.isLoading ? (
             <Skeleton className="h-4 w-48" />
           ) : organization ? (
-            <div className="grid gap-5 sm:grid-cols-3">
-              <ReadOnlyField
-                label={t("account.profilePage.organization.name")}
-                value={organization.name}
-              />
-              <ReadOnlyField
-                label={t("account.profilePage.organization.type")}
-                value={
-                  organization.type
-                    ? t(`auth.signup.organizationTypes.${organization.type}`)
-                    : notProvided
-                }
-              />
-              <ReadOnlyField
-                label={t("account.profilePage.organization.country")}
-                value={countryLabel ?? notProvided}
-              />
-            </div>
+            <>
+              {isOrganizationAdmin ? (
+                <form className="space-y-2" onSubmit={submitOrganizationName}>
+                  <Label
+                    className={labelClassName}
+                    htmlFor="profile-organization-name"
+                  >
+                    {t("account.profilePage.organization.name")}
+                  </Label>
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <Input
+                      autoComplete="organization"
+                      className="h-10"
+                      id="profile-organization-name"
+                      maxLength={160}
+                      onChange={(event) =>
+                        setOrganizationName(event.target.value)
+                      }
+                      value={organizationName}
+                    />
+                    <Button
+                      className="h-10 shrink-0"
+                      disabled={
+                        !organizationNameChanged ||
+                        organizationMutation.isPending
+                      }
+                      type="submit"
+                    >
+                      {organizationMutation.isPending ? (
+                        <LoaderCircle className="h-4 w-4 animate-spin" />
+                      ) : null}
+                      {t("account.profilePage.save")}
+                    </Button>
+                  </div>
+                </form>
+              ) : null}
+              <div className="grid gap-5 sm:grid-cols-3">
+                {isOrganizationAdmin ? null : (
+                  <ReadOnlyField
+                    label={t("account.profilePage.organization.name")}
+                    value={organization.name}
+                  />
+                )}
+                <ReadOnlyField
+                  label={t("account.profilePage.organization.type")}
+                  value={
+                    organization.type
+                      ? t(`auth.signup.organizationTypes.${organization.type}`)
+                      : notProvided
+                  }
+                />
+                <ReadOnlyField
+                  label={t("account.profilePage.organization.country")}
+                  value={countryLabel ?? notProvided}
+                />
+              </div>
+            </>
           ) : (
             <p className="text-sm text-muted-foreground">
               {t("account.profilePage.organization.none")}
