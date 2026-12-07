@@ -57,7 +57,6 @@ export function LayerAScreen() {
             title={t("evaluation.layerA.bannerTitle")}
           />
           <RunNotices
-            corpusChanged={data?.corpusChanged ?? false}
             latestRun={data?.latestRun ?? null}
             run={data?.run ?? null}
             workspaceId={workspaceId}

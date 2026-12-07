@@ -135,7 +135,6 @@ export function AnalysisOverviewScreen() {
   }
   const notices = (
     <RunNotices
-      corpusChanged={data?.corpusChanged ?? false}
       latestRun={data?.latestRun ?? null}
       run={data?.run ?? null}
       workspaceId={workspaceId}

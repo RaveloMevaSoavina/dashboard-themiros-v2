@@ -153,9 +153,14 @@ function WorkspaceSettingsForm({
             : workspace
         )
       )
-      await queryClient.invalidateQueries({
-        queryKey: ["workspaces", "details", details.id],
-      })
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["workspaces", "details", details.id],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["evaluation", details.id, "analysis-outdated"],
+        }),
+      ])
       toast.success(t("workspaces.settings.saveSuccess"))
     },
     onError: () => toast.error(t("workspaces.settings.saveError")),

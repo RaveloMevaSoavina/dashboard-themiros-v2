@@ -81,7 +81,6 @@ export function ExportsScreen() {
     <AnalysisPage
       banner={
         <RunNotices
-          corpusChanged={results.data?.corpusChanged ?? false}
           latestRun={results.data?.latestRun ?? null}
           run={run}
           workspaceId={workspaceId}

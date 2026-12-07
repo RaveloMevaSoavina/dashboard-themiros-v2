@@ -221,6 +221,9 @@ export function FrameworkPillarsScreen({
           queryKey: ["evaluation", workspaceId, "pillars"],
         }),
         queryClient.invalidateQueries({ queryKey: ["workspaces", "list"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["evaluation", workspaceId, "analysis-outdated"],
+        }),
       ])
       toast.success(t("evaluation.framework.validated"))
       onValidated?.()

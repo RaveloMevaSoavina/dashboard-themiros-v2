@@ -754,7 +754,6 @@ export function PillarDetailScreen() {
         <>
           {banner}
           <RunNotices
-            corpusChanged={data.corpusChanged}
             latestRun={data.latestRun}
             run={data.run}
             workspaceId={workspaceId}

@@ -1417,9 +1417,13 @@ export const resources = {
           failedDescription: "Le calcul n'a pas abouti.",
           previousResults:
             "Les résultats affichés sont ceux de la dernière analyse réussie.",
-          corpusChangedTitle: "Le corpus a changé depuis ce calcul",
-          corpusChanged:
-            "Des documents ont été ajoutés ou retirés : relancez l'analyse pour actualiser les résultats.",
+          outdated: {
+            corpus: "Le corpus a changé depuis la dernière analyse.",
+            parameters: "Les paramètres ont changé depuis la dernière analyse.",
+            both: "Le corpus et les paramètres ont changé depuis la dernière analyse.",
+            description:
+              "Les résultats affichés n'en tiennent pas compte : relancez l'analyse pour les actualiser.",
+          },
           exploratoryTitle: "Niveau exploratoire",
           comingSoon: "Disponible dans une prochaine version",
           layerBComingSoon:
@@ -3536,9 +3540,13 @@ export const resources = {
           failedDescription: "The computation did not complete.",
           previousResults:
             "The results shown are from the last successful analysis.",
-          corpusChangedTitle: "The corpus has changed since this computation",
-          corpusChanged:
-            "Documents were added or removed: run the analysis again to refresh the results.",
+          outdated: {
+            corpus: "The corpus has changed since the last analysis.",
+            parameters: "The settings have changed since the last analysis.",
+            both: "The corpus and the settings have changed since the last analysis.",
+            description:
+              "The results shown do not reflect this: run the analysis again to update them.",
+          },
           exploratoryTitle: "Exploratory level",
           comingSoon: "Available in a future version",
           layerBComingSoon:

@@ -121,7 +121,6 @@ export function SynthesisScreen() {
             title={t("evaluation.synthesis.bannerTitle")}
           />
           <RunNotices
-            corpusChanged={stale}
             latestRun={results.data?.latestRun ?? null}
             run={results.data?.run ?? null}
             workspaceId={workspaceId}

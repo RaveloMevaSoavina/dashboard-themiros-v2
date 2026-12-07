@@ -1,4 +1,4 @@
-import { AlertTriangle, FileWarning, RefreshCw } from "lucide-react"
+import { AlertTriangle, FileWarning } from "lucide-react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -48,19 +48,18 @@ function Notice({
 
 /**
  * Bandeaux d'un run, au-dessus de ses résultats : corpus exploratoire
- * (CA-2, permanent), échec du dernier lancement (RG-6.1) et corpus modifié
- * depuis le calcul (CA-6.2).
+ * (CA-2, permanent) et échec du dernier lancement (RG-6.1). Le corpus ou les
+ * paramètres modifiés depuis le calcul (CA-6.2) sont signalés en tête de
+ * chaque écran (AnalysisOutdatedBanner).
  */
 export function RunNotices({
   workspaceId,
   run,
   latestRun,
-  corpusChanged,
 }: {
   workspaceId: string
   run: AnalysisRun | null
   latestRun: AnalysisRun | null
-  corpusChanged: boolean
 }) {
   const { t } = useTranslation()
   const failed = latestRun?.status === "failed" ? latestRun : null
@@ -81,22 +80,6 @@ export function RunNotices({
         >
           {failed.errorMessage ?? t("evaluation.run.failedDescription")}
           {run ? ` ${t("evaluation.run.previousResults")}` : null}
-        </Notice>
-      ) : null}
-      {run && corpusChanged && !failed ? (
-        <Notice
-          action={
-            <LaunchAnalysisButton
-              label={t("evaluation.run.relaunch")}
-              variant="outline"
-              workspaceId={workspaceId}
-            />
-          }
-          icon={<RefreshCw className="size-4" />}
-          tone="info"
-          title={t("evaluation.run.corpusChangedTitle")}
-        >
-          {t("evaluation.run.corpusChanged")}
         </Notice>
       ) : null}
       {run?.corpusLevel === "exploratoire" ? (

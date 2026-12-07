@@ -81,7 +81,6 @@ export function ActionPlanScreen() {
             })}
           />
           <RunNotices
-            corpusChanged={stale}
             latestRun={results.data?.latestRun ?? null}
             run={results.data?.run ?? null}
             workspaceId={workspaceId}

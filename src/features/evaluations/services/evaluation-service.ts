@@ -767,6 +767,27 @@ export async function launchRun(workspaceId: string) {
   return data as { run_id: string }
 }
 
+export type AnalysisOutdated = { parameters: boolean; corpus: boolean }
+
+/**
+ * La dernière analyse est-elle dépassée ? Paramètres (cadre, fiche de
+ * l'espace) ou corpus modifiés depuis son lancement, une analyse ayant déjà
+ * abouti.
+ */
+export async function getAnalysisOutdated(
+  workspaceId: string
+): Promise<AnalysisOutdated> {
+  const { data, error } = await supabase.rpc("workspace_analysis_outdated", {
+    p_workspace_id: workspaceId,
+  })
+  if (error) {
+    if (isMissingRelation(error)) return { parameters: false, corpus: false }
+    throw error
+  }
+  const row = (data ?? {}) as Partial<AnalysisOutdated>
+  return { parameters: Boolean(row.parameters), corpus: Boolean(row.corpus) }
+}
+
 async function isCorpusChanged(runId: string) {
   const { data, error } = await supabase.rpc("run_corpus_changed", {
     p_run_id: runId,
