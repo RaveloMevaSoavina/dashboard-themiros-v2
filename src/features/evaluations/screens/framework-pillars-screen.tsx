@@ -25,6 +25,7 @@ import {
   saveFrameworkPillars,
 } from "@/features/evaluations/services/evaluation-service"
 import type { WorkspaceStage } from "@/features/workspaces/model/types"
+import { useWorkspaces } from "@/features/workspaces/model/workspace-provider"
 import { getWorkspaceDetails } from "@/features/workspaces/services/workspace-service"
 import { Button } from "@/shared/ui/base/button"
 import { Input } from "@/shared/ui/base/input"
@@ -111,6 +112,25 @@ export function FrameworkPillarsScreen({
   const total = pillars.reduce((sum, pillar) => sum + pillar.weight, 0)
   const displayedTotal = Math.round((total + Number.EPSILON) * 100) / 100
   const hasValidTotal = Math.abs(total - 100) <= WEIGHT_TOLERANCE
+  /* Un cadre deja valide n'a rien a revalider tant que les piliers sont ceux
+     enregistres (ordre, poids, nom, description, ajouts, suppressions). Apres
+     une validation, cadre et statut sont relus : le bouton se desactive. Un
+     cadre en brouillon reste validable tel quel. */
+  const { activeWorkspace } = useWorkspaces()
+  const alreadyValidated = activeWorkspace?.frameworkStatus === "validated"
+  const hasChanges = useMemo(() => {
+    const saved = generated.data ?? []
+    if (saved.length !== pillars.length) return true
+    return pillars.some((pillar, index) => {
+      const original = saved[index]
+      return (
+        pillar.id !== original.id ||
+        Math.abs(pillar.weight - original.weight) > WEIGHT_TOLERANCE / 2 ||
+        pillar.name.trim() !== original.name.trim() ||
+        pillar.description.trim() !== original.description.trim()
+      )
+    })
+  }, [generated.data, pillars])
   const loading =
     details.isPending || generated.isPending || references.isPending
   const failed = details.isError || generated.isError || references.isError
@@ -303,6 +323,7 @@ export function FrameworkPillarsScreen({
               <Button
                 disabled={
                   !hasValidTotal ||
+                  (alreadyValidated && !hasChanges) ||
                   (generated.data?.length ?? 0) === 0 ||
                   validation.isPending
                 }
